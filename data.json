@@ -1,0 +1,269 @@
+{
+  "lastUpdated": "2026-12-25T16:56:00Z",
+  "buildings": [
+    {
+      "id": "waterside-square-north",
+      "name": "Waterside Square North",
+      "address": "45 River Dr S, Jersey City, NJ",
+      "neighborhood": "Newport",
+      "rentMin": 4650,
+      "rentMax": 5250,
+      "concession": "1 mo free on 13-mo lease",
+      "hasConcession": true,
+      "sizeMinM2": 96,
+      "sizeMaxM2": 112,
+      "sizeMinSqft": 1030,
+      "sizeMaxSqft": 1205,
+      "daycares": [
+        { "name": "Bright Horizons", "address": "Newport Center", "walkMin": 3, "distM": 240 },
+        { "name": "Lightbridge Academy", "address": "River Dr S", "walkMin": 5, "distM": 400 }
+      ],
+      "status": "Favorite",
+      "lastChecked": "2026-12-25",
+      "notes": "Direct Hudson River promenade access in Newport with easy stroller walk to Bright Horizons.",
+      "officialUrl": "https://www.newportrentals.com/apartments-jersey-city-for-rent/waterside-square-north/",
+      "officialLabel": "Official Floor Plans",
+      "floorPlans": [
+        { "unit": "2BR/2BA River View A", "price": 4650, "sizeM2": 96, "sizeSqft": 1030, "moveIn": "2027-03-01", "note": "Net effective w/ 1 mo free." },
+        { "unit": "2BR/2BA Corner B", "price": 5250, "sizeM2": 112, "sizeSqft": 1205, "moveIn": "2027-03-05", "note": "Split bedrooms, ideal for nursery." }
+      ]
+    },
+    {
+      "id": "newport-riverside-aquablu",
+      "name": "Riverside / Aquablu / Beach / Laguna",
+      "address": "Newport Pkwy & Washington Blvd, Jersey City, NJ",
+      "neighborhood": "Newport",
+      "rentMin": 4720,
+      "rentMax": 5490,
+      "concession": "0.5 mo free (select 2BR)",
+      "hasConcession": true,
+      "sizeMinM2": 98,
+      "sizeMaxM2": 118,
+      "sizeMinSqft": 1055,
+      "sizeMaxSqft": 1270,
+      "daycares": [
+        { "name": "Bright Horizons", "address": "Newport Center", "walkMin": 4, "distM": 320 }
+      ],
+      "status": "Tracking",
+      "lastChecked": "2026-12-25",
+      "notes": "Newport Rentals collection featuring family-friendly plazas, playgrounds, and quick PATH access.",
+      "officialUrl": "https://www.newportrentals.com/apartments-jersey-city-for-rent/",
+      "officialLabel": "Newport Rentals Plans",
+      "floorPlans": [
+        { "unit": "2BR/2BA Aquablu Tier 03", "price": 4980, "sizeM2": 104, "sizeSqft": 1120, "moveIn": "2027-03-01", "note": "Floor-to-ceiling glass, W/D in unit." },
+        { "unit": "2BR/2BA Laguna Plan L2", "price": 5490, "sizeM2": 118, "sizeSqft": 1270, "moveIn": "2027-03-01", "note": "Spacious waterfront exposure." }
+      ]
+    },
+    {
+      "id": "the-one-jc",
+      "name": "The One Jersey City",
+      "address": "110 1st St, Jersey City, NJ",
+      "neighborhood": "Grove Street / Historic Downtown",
+      "rentMin": 4950,
+      "rentMax": 5600,
+      "concession": "None listed",
+      "hasConcession": false,
+      "sizeMinM2": 95,
+      "sizeMaxM2": 110,
+      "sizeMinSqft": 1022,
+      "sizeMaxSqft": 1185,
+      "daycares": [
+        { "name": "The Goddard School", "address": "Powerhouse Arts District", "walkMin": 3, "distM": 220 },
+        { "name": "Primrose School", "address": "Downtown JC", "walkMin": 5, "distM": 390 }
+      ],
+      "status": "Tour Scheduled",
+      "lastChecked": "2026-12-24",
+      "notes": "Powerhouse Arts District location bridging Grove St PATH and the Waterfront.",
+      "officialUrl": "https://theonenj.com/",
+      "officialLabel": "Official Website",
+      "floorPlans": [
+        { "unit": "2BR/2BA Plan 2A", "price": 4950, "sizeM2": 95, "sizeSqft": 1022, "moveIn": "2027-03-01", "note": "Open kitchen, quiet inner exposure." },
+        { "unit": "2BR/2BA Corner 2D", "price": 5600, "sizeM2": 110, "sizeSqft": 1185, "moveIn": "2027-03-05", "note": "Large living/dining area." }
+      ]
+    },
+    {
+      "id": "liberty-towers",
+      "name": "Liberty Towers",
+      "address": "33 Hudson St, Jersey City, NJ",
+      "neighborhood": "Paulus Hook",
+      "rentMin": 5200,
+      "rentMax": 5850,
+      "concession": "None listed",
+      "hasConcession": false,
+      "sizeMinM2": 100,
+      "sizeMaxM2": 115,
+      "sizeMinSqft": 1070,
+      "sizeMaxSqft": 1245,
+      "daycares": [
+        { "name": "The Goddard School", "address": "Paulus Hook / Hudson St", "walkMin": 2, "distM": 140 },
+        { "name": "Bright Horizons", "address": "Exchange Place", "walkMin": 4, "distM": 310 }
+      ],
+      "status": "Favorite",
+      "lastChecked": "2026-12-25",
+      "notes": "Prime Paulus Hook & Exchange Place location right by Light Rail, PATH, and ferry.",
+      "officialUrl": "https://verisresidential.com/jersey-city-nj-apartments/liberty-towers/",
+      "officialLabel": "Veris Floor Plans",
+      "floorPlans": [
+        { "unit": "2BR/2BA Line A (High Floor)", "price": 5450, "sizeM2": 104, "sizeSqft": 1120, "moveIn": "2027-03-01", "note": "Hudson River glimpse, W/D in unit." },
+        { "unit": "2BR/2BA Corner B", "price": 5850, "sizeM2": 115, "sizeSqft": 1245, "moveIn": "2027-03-05", "note": "Wrap-around windows, huge island." }
+      ]
+    },
+    {
+      "id": "haus25",
+      "name": "Haus25",
+      "address": "25 Christopher Columbus Dr, Jersey City, NJ",
+      "neighborhood": "Waterfront / Exchange Place",
+      "rentMin": 5300,
+      "rentMax": 5950,
+      "concession": "1 mo free on select units",
+      "hasConcession": true,
+      "sizeMinM2": 93,
+      "sizeMaxM2": 116,
+      "sizeMinSqft": 1003,
+      "sizeMaxSqft": 1245,
+      "daycares": [
+        { "name": "Lightbridge Academy", "address": "Downtown JC", "walkMin": 4, "distM": 310 },
+        { "name": "The Goddard School", "address": "Paulus Hook", "walkMin": 5, "distM": 400 }
+      ],
+      "status": "Tracking",
+      "lastChecked": "2026-12-24",
+      "notes": "Modern Veris Residential tower with a massive kids playroom, terrace, and pool.",
+      "officialUrl": "https://verisresidential.com/the-waterfront-jersey-city-nj-apartments/",
+      "officialLabel": "Veris Waterfront",
+      "floorPlans": [
+        { "unit": "2BR/2BA Tier 04", "price": 5300, "sizeM2": 93, "sizeSqft": 1003, "moveIn": "2027-03-01", "note": "Smart home controls, tall ceilings." },
+        { "unit": "2BR/2BA Tier 09 Corner", "price": 5950, "sizeM2": 116, "sizeSqft": 1245, "moveIn": "2027-03-01", "note": "Open skyline views." }
+      ]
+    },
+    {
+      "id": "sable",
+      "name": "Sable",
+      "address": "75 Park Ln S / Waterfront, Jersey City, NJ",
+      "neighborhood": "Waterfront / Exchange Place",
+      "rentMin": 5150,
+      "rentMax": 5750,
+      "concession": "1 mo free",
+      "hasConcession": true,
+      "sizeMinM2": 97,
+      "sizeMaxM2": 114,
+      "sizeMinSqft": 1045,
+      "sizeMaxSqft": 1225,
+      "daycares": [
+        { "name": "Bright Horizons", "address": "Exchange Place", "walkMin": 3, "distM": 230 }
+      ],
+      "status": "Tracking",
+      "lastChecked": "2026-12-25",
+      "notes": "Veris Residential waterfront community with sleek finishes and quick access to PATH.",
+      "officialUrl": "https://verisresidential.com/the-waterfront-jersey-city-nj-apartments/",
+      "officialLabel": "Veris Waterfront",
+      "floorPlans": [
+        { "unit": "2BR/2BA Plan S2", "price": 5150, "sizeM2": 97, "sizeSqft": 1045, "moveIn": "2027-03-01", "note": "Net effective w/ 1 mo free." }
+      ]
+    },
+    {
+      "id": "paulus-hook-collection",
+      "name": "Paulus Hook Collection (Veris)",
+      "address": "Washington St & Warren St, Jersey City, NJ",
+      "neighborhood": "Paulus Hook",
+      "rentMin": 4890,
+      "rentMax": 5650,
+      "concession": "1.5 mo free (select leases)",
+      "hasConcession": true,
+      "sizeMinM2": 94,
+      "sizeMaxM2": 115,
+      "sizeMinSqft": 1012,
+      "sizeMaxSqft": 1240,
+      "daycares": [
+        { "name": "The Goddard School", "address": "Paulus Hook", "walkMin": 2, "distM": 160 },
+        { "name": "Primrose School", "address": "Waterfront South", "walkMin": 4, "distM": 320 }
+      ],
+      "status": "Tracking",
+      "lastChecked": "2026-12-24",
+      "notes": "Quiet, tree-lined Paulus Hook streets with top elementary & daycare access.",
+      "officialUrl": "https://verisresidential.com/paulus-hook-jersey-city-nj-apartments/",
+      "officialLabel": "Paulus Hook Plans",
+      "floorPlans": [
+        { "unit": "2BR/2BA Classic PH", "price": 4890, "sizeM2": 94, "sizeSqft": 1012, "moveIn": "2027-03-01", "note": "Steps from waterfront walkway." },
+        { "unit": "2BR/2BA Marina View", "price": 5650, "sizeM2": 115, "sizeSqft": 1240, "moveIn": "2027-03-05", "note": "Updated kitchen, generous closets." }
+      ]
+    },
+    {
+      "id": "liberty-harbor",
+      "name": "Liberty Harbor",
+      "address": "30 Regent St / 18 Park View Ave, Jersey City, NJ",
+      "neighborhood": "Grove Street / Historic Downtown",
+      "rentMin": 4550,
+      "rentMax": 4990,
+      "concession": "$1,500 move-in credit",
+      "hasConcession": true,
+      "sizeMinM2": 88,
+      "sizeMaxM2": 106,
+      "sizeMinSqft": 947,
+      "sizeMaxSqft": 1140,
+      "daycares": [
+        { "name": "Primrose School", "address": "Liberty Harbor", "walkMin": 2, "distM": 150 },
+        { "name": "Lightbridge Academy", "address": "Marin Blvd", "walkMin": 4, "distM": 310 }
+      ],
+      "status": "Tracking",
+      "lastChecked": "2026-12-25",
+      "notes": "Neighborhood feel next to parks and Light Rail, slightly calmer and better value per sq ft.",
+      "officialUrl": "https://www.libertyharbor.com/availability/",
+      "officialLabel": "Official Availability",
+      "floorPlans": [
+        { "unit": "2BR/2BA Parkside", "price": 4550, "sizeM2": 88, "sizeSqft": 947, "moveIn": "2027-03-01", "note": "$1,500 credit on March move-in." },
+        { "unit": "2BR/2BA Regent Corner", "price": 4990, "sizeM2": 106, "sizeSqft": 1140, "moveIn": "2027-03-01", "note": "Bright south exposure." }
+      ]
+    },
+    {
+      "id": "the-morgan",
+      "name": "The Morgan at Provost Square",
+      "address": "160 Morgan St, Jersey City, NJ",
+      "neighborhood": "Grove Street / Historic Downtown",
+      "rentMin": 5420,
+      "rentMax": 6050,
+      "concession": "None listed",
+      "hasConcession": false,
+      "sizeMinM2": 100,
+      "sizeMaxM2": 112,
+      "sizeMinSqft": 1077,
+      "sizeMaxSqft": 1207,
+      "daycares": [
+        { "name": "The Goddard School", "address": "Morgan St", "walkMin": 1, "distM": 60 }
+      ],
+      "status": "Tracking",
+      "lastChecked": "2026-12-24",
+      "notes": "Short walk to Grove St PATH and Newport waterfront; cobblestone courtyard plaza.",
+      "officialUrl": "https://theonenj.com/",
+      "officialLabel": "Area Floor Plans",
+      "floorPlans": [
+        { "unit": "2BR/2BA Residence 1104", "price": 5420, "sizeM2": 100, "sizeSqft": 1077, "moveIn": "2027-03-01", "note": "Quiet courtyard view." }
+      ]
+    },
+    {
+      "id": "grove-pointe-downtown",
+      "name": "Grove Street Plaza Residences",
+      "address": "Christopher Columbus Dr & Marin Blvd, Jersey City, NJ",
+      "neighborhood": "Grove Street / Historic Downtown",
+      "rentMin": 4680,
+      "rentMax": 5220,
+      "concession": "None listed",
+      "hasConcession": false,
+      "sizeMinM2": 92,
+      "sizeMaxM2": 108,
+      "sizeMinSqft": 990,
+      "sizeMaxSqft": 1162,
+      "daycares": [
+        { "name": "Lightbridge Academy", "address": "Marin Blvd", "walkMin": 2, "distM": 170 },
+        { "name": "Primrose School", "address": "Downtown JC", "walkMin": 5, "distM": 380 }
+      ],
+      "status": "Tracking",
+      "lastChecked": "2026-12-23",
+      "notes": "Steps from Grove St PATH, Newark Ave Pedestrian Plaza, and neighborhood cafés.",
+      "officialUrl": "https://www.libertyharbor.com/availability/",
+      "officialLabel": "Official Availability",
+      "floorPlans": [
+        { "unit": "2BR/2BA Plaza Layout", "price": 4680, "sizeM2": 92, "sizeSqft": 990, "moveIn": "2027-03-01", "note": "Ideal hybrid commute to NYC." }
+      ]
+    }
+  ]
+}

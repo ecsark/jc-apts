@@ -1,0 +1,1740 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Jersey City Apartment & Daycare Tracker — March 2027</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    /* Custom subtle range slider styling */
+    input[type="range"].rent-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      border-radius: 9999px;
+      background: #e2e8f0;
+      outline: none;
+    }
+    input[type="range"].rent-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #4f46e5;
+      cursor: pointer;
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.25);
+    }
+    input[type="range"].rent-slider::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #4f46e5;
+      cursor: pointer;
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.25);
+    }
+    /* Smooth scrollbars */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    /* Modal animation */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px) scale(0.99); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .animate-fade-up { animation: fadeUp 0.18s ease-out forwards; }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-indigo-100 selection:text-indigo-800">
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <!-- Brand Title -->
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-emerald-500 flex items-center justify-center text-white shadow-sm shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 21h18M5 21V7l8-4v18M19 21V11l-6-4M9 9h1m-1 4h1m-1 4h1" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h1 class="text-lg sm:text-xl font-bold tracking-tight text-slate-900">JC Apartment &amp; Daycare Tracker</h1>
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                Move-in: Early Mar 2027
+              </span>
+              <!-- Prominent Last Updated Badge -->
+              <span id="data-source-badge" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200">
+                <svg class="w-3 h-3 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                <span id="last-updated-label">Loading data…</span>
+              </span>
+            </div>
+            <p class="text-xs text-slate-500">2-Bedroom Family Search • Waterfront &amp; Nearby Daycare Hubs • Source: <span id="data-source-text" class="font-medium text-slate-600">./data.json</span></p>
+          </div>
+        </div>
+
+        <!-- Global Actions -->
+        <div class="flex items-center gap-2 flex-wrap">
+          <!-- Unit Toggle (Metric default) -->
+          <div class="inline-flex items-center bg-slate-100 p-0.5 rounded-lg border border-slate-200" role="group" aria-label="Measurement Units">
+            <button id="unit-metric-btn" onclick="setUnit('metric')" class="px-2.5 py-1.5 text-xs font-semibold rounded-md transition-all bg-white text-indigo-700 shadow-sm">
+              m² / m
+            </button>
+            <button id="unit-imperial-btn" onclick="setUnit('imperial')" class="px-2.5 py-1.5 text-xs font-semibold rounded-md transition-all text-slate-600 hover:text-slate-900">
+              sq ft / mi
+            </button>
+          </div>
+
+          <button id="reload-data-btn" onclick="reloadExternalData()" title="Re-fetch ./data.json from server" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold rounded-lg bg-white text-slate-700 border border-slate-300 hover:bg-slate-50 hover:border-slate-400 transition-all shadow-sm">
+            <svg id="reload-icon" class="w-4 h-4 text-sky-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            <span class="hidden sm:inline">Reload Data</span>
+          </button>
+
+          <input id="import-json-input" type="file" accept=".json,application/json" class="hidden" onchange="handleImportJson(event)" />
+          <button id="import-json-btn" onclick="document.getElementById('import-json-input').click()" title="Load data.json directly from disk (works offline / file://)" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold rounded-lg bg-white text-slate-700 border border-slate-300 hover:bg-slate-50 hover:border-slate-400 transition-all shadow-sm">
+            <svg class="w-4 h-4 text-violet-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+            </svg>
+            <span class="hidden sm:inline">Import JSON</span>
+          </button>
+
+          <button onclick="exportDataJson()" title="Download current state as data.json" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold rounded-lg bg-white text-slate-700 border border-slate-300 hover:bg-slate-50 hover:border-slate-400 transition-all shadow-sm">
+            <svg class="w-4 h-4 text-indigo-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            <span class="hidden sm:inline">Export data.json</span>
+          </button>
+
+          <button onclick="openReportModal()" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold rounded-lg bg-white text-slate-700 border border-slate-300 hover:bg-slate-50 hover:border-slate-400 transition-all shadow-sm">
+            <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+            Check-In Report
+          </button>
+
+          <button onclick="openAddModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-lg bg-indigo-600 text-white hover:bg-indigo-700 transition-all shadow-sm">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+            </svg>
+            Add Listing / Log Check
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- 1. KPI Summary Grid -->
+    <section class="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4" aria-label="Key Performance Indicators">
+      <!-- Total Buildings -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-medium text-slate-500">Buildings Tracked</span>
+          <span class="w-7 h-7 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1" /></svg>
+          </span>
+        </div>
+        <p id="kpi-total-buildings" class="mt-2 text-2xl font-bold text-slate-900">10</p>
+        <p id="kpi-favorites-sub" class="text-xs text-slate-500 mt-0.5">2 favorited • 0 dismissed</p>
+      </div>
+
+      <!-- Active 2-Bed Floor Plans -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-medium text-slate-500">Active 2BR Plans</span>
+          <span class="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 10h16M4 14h16M4 18h16" /></svg>
+          </span>
+        </div>
+        <p id="kpi-total-plans" class="mt-2 text-2xl font-bold text-slate-900">20</p>
+        <p id="kpi-concessions-sub" class="text-xs text-emerald-600 font-medium mt-0.5">6 bldgs w/ concessions</p>
+      </div>
+
+      <!-- Avg Net Effective Rent -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-medium text-slate-500">Avg Net Rent</span>
+          <span class="w-7 h-7 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+          </span>
+        </div>
+        <p id="kpi-avg-rent" class="mt-2 text-2xl font-bold text-slate-900">$5,180</p>
+        <p id="kpi-rent-range-sub" class="text-xs text-slate-500 mt-0.5">2BR / 2BA median market</p>
+      </div>
+
+      <!-- Avg Walk to Daycare -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-medium text-slate-500">Avg Daycare Walk</span>
+          <span class="w-7 h-7 rounded-lg bg-sky-50 text-sky-600 flex items-center justify-center">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>
+          </span>
+        </div>
+        <p id="kpi-avg-walk" class="mt-2 text-2xl font-bold text-slate-900">2.6 min</p>
+        <p id="kpi-avg-dist-sub" class="text-xs text-slate-500 mt-0.5">~210 m average distance</p>
+      </div>
+
+      <!-- Move-in Target -->
+      <div class="col-span-2 lg:col-span-1 bg-gradient-to-br from-indigo-600 to-indigo-700 rounded-2xl p-4 shadow-sm text-white">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-medium text-indigo-100">Move-in Target</span>
+          <span class="w-7 h-7 rounded-lg bg-white/15 flex items-center justify-center">
+            <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
+          </span>
+        </div>
+        <p class="mt-2 text-xl font-bold">Early Mar 2027</p>
+        <p id="kpi-countdown" class="text-xs text-indigo-100 mt-0.5">60-day notice window: Now</p>
+      </div>
+    </section>
+
+    <!-- 2. Interactive Filters & Search Panel -->
+    <section class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-4" aria-label="Filters and Search">
+      <!-- Neighborhood Pills -->
+      <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" id="neighborhood-pills">
+        <!-- Populated via JS -->
+      </div>
+
+      <!-- Secondary Controls Row -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 sm:gap-4 items-end">
+        <!-- Search Bar -->
+        <div class="lg:col-span-4">
+          <label for="search-input" class="block text-xs font-semibold text-slate-600 mb-1.5">Search Building, Street, or Notes</label>
+          <div class="relative">
+            <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+            <input
+              id="search-input"
+              type="text"
+              placeholder="e.g., Liberty Towers, Warren St, terrace..."
+              oninput="applyFilters()"
+              class="w-full pl-9 pr-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition-all"
+            />
+          </div>
+        </div>
+
+        <!-- Daycare Filter -->
+        <div class="lg:col-span-3">
+          <label for="daycare-filter" class="block text-xs font-semibold text-slate-600 mb-1.5">Nearby Daycare Center</label>
+          <select id="daycare-filter" onchange="applyFilters()" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition-all">
+            <option value="All">All Daycare Centers</option>
+            <option value="The Goddard School">The Goddard School</option>
+            <option value="Lightbridge Academy">Lightbridge Academy</option>
+            <option value="Primrose School">Primrose School</option>
+            <option value="Bright Horizons">Bright Horizons</option>
+          </select>
+        </div>
+
+        <!-- Max Monthly Rent Slider -->
+        <div class="lg:col-span-3">
+          <div class="flex items-center justify-between mb-1.5">
+            <label for="rent-slider" class="text-xs font-semibold text-slate-600">Max Monthly Rent</label>
+            <span id="rent-slider-val" class="text-xs font-bold text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded-md">$7,000</span>
+          </div>
+          <input
+            id="rent-slider"
+            type="range"
+            min="4200"
+            max="7500"
+            step="100"
+            value="7000"
+            oninput="updateRentSliderLabel(); applyFilters();"
+            class="w-full rent-slider"
+          />
+        </div>
+
+        <!-- Sort Dropdown -->
+        <div class="lg:col-span-2">
+          <label for="sort-select" class="block text-xs font-semibold text-slate-600 mb-1.5">Sort By</label>
+          <select id="sort-select" onchange="applyFilters()" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition-all">
+            <option value="price-asc">Price (Low to High)</option>
+            <option value="size-desc">Size (Large to Small)</option>
+            <option value="walk-asc">Daycare Walk Time</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Result Count & View Toggle Bar -->
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
+        <div class="flex items-center gap-3">
+          <p class="text-xs sm:text-sm text-slate-600">
+            Showing <span id="showing-count" class="font-bold text-slate-900">10</span> of <span id="total-count" class="font-semibold">10</span> buildings
+          </p>
+          <label class="inline-flex items-center gap-1.5 text-xs text-slate-500 cursor-pointer select-none">
+            <input type="checkbox" id="hide-dismissed" onchange="applyFilters()" class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" checked />
+            Hide dismissed
+          </label>
+          <button onclick="resetFilters()" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 hover:underline">Reset filters</button>
+        </div>
+
+        <!-- View Mode Toggle -->
+        <div class="inline-flex items-center bg-slate-100 p-0.5 rounded-lg border border-slate-200">
+          <button id="view-grid-btn" onclick="setViewMode('grid')" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold rounded-md transition-all bg-white text-slate-900 shadow-sm">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" /></svg>
+            Cards
+          </button>
+          <button id="view-table-btn" onclick="setViewMode('table')" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold rounded-md transition-all text-slate-600 hover:text-slate-900">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M3 14h18m-9-4v8m-7 0h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" /></svg>
+            Table
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Cards Grid View -->
+    <section id="cards-container" class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5" aria-label="Apartment Buildings Grid">
+      <!-- Populated dynamically -->
+    </section>
+
+    <!-- 3b. Compact Table View -->
+    <section id="table-container" class="hidden bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden" aria-label="Apartment Buildings Table">
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold uppercase tracking-wider text-slate-500">
+              <th class="py-3 px-4">Building &amp; Address</th>
+              <th class="py-3 px-4">Neighborhood</th>
+              <th class="py-3 px-4">2BR Rent Range</th>
+              <th class="py-3 px-4">Size (<span class="unit-area-label">m²</span>)</th>
+              <th class="py-3 px-4">Nearest Daycare</th>
+              <th class="py-3 px-4">Status</th>
+              <th class="py-3 px-4 text-right">Links</th>
+            </tr>
+          </thead>
+          <tbody id="table-body" class="divide-y divide-slate-100 text-sm">
+            <!-- Populated dynamically -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Empty State -->
+    <div id="empty-state" class="hidden bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center">
+      <div class="w-12 h-12 mx-auto rounded-full bg-slate-100 flex items-center justify-center text-slate-400 mb-3">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
+      </div>
+      <h3 class="text-base font-semibold text-slate-900">No buildings match your filters</h3>
+      <p class="text-sm text-slate-500 mt-1">Try raising the max monthly rent slider or clearing the daycare filter.</p>
+      <button onclick="resetFilters()" class="mt-4 px-4 py-2 text-sm font-semibold rounded-lg bg-indigo-600 text-white hover:bg-indigo-700 transition-all">Reset All Filters</button>
+    </div>
+
+    <!-- Footer Note -->
+    <footer class="text-center text-xs text-slate-400 py-4">
+      Data persists locally in your browser via <span class="font-mono">localStorage</span>. Click “Check Live Listings” on any card to verify real-time March 2027 availability on StreetEasy or Apartments.com.
+      <button onclick="resetDemoData()" class="ml-2 text-slate-500 hover:text-rose-600 underline">Restore default sample data</button>
+    </footer>
+  </main>
+
+  <!-- 4. Add New Listing / Log Check Modal -->
+  <div id="add-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4" role="dialog" aria-modal="true" aria-labelledby="add-modal-title">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto animate-fade-up">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100 sticky top-0 bg-white z-10">
+        <div>
+          <h2 id="add-modal-title" class="text-base font-bold text-slate-900">Add New Listing / Log Check</h2>
+          <p class="text-xs text-slate-500">Save a newly discovered 2BR unit, price update, or tour note.</p>
+        </div>
+        <button onclick="closeAddModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+        </button>
+      </div>
+
+      <form id="add-listing-form" onsubmit="handleAddListing(event)" class="p-5 space-y-4">
+        <!-- Mode Selector -->
+        <div class="grid grid-cols-2 gap-2 bg-slate-100 p-1 rounded-xl">
+          <button type="button" id="mode-existing-btn" onclick="setAddMode('existing')" class="py-1.5 text-xs font-semibold rounded-lg bg-white text-indigo-700 shadow-sm">
+            Log Floor Plan to Existing
+          </button>
+          <button type="button" id="mode-new-btn" onclick="setAddMode('new')" class="py-1.5 text-xs font-semibold rounded-lg text-slate-600 hover:text-slate-900">
+            Add New Building
+          </button>
+        </div>
+
+        <!-- Existing Building Select -->
+        <div id="existing-building-group">
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Select Building</label>
+          <select id="form-existing-building" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
+        </div>
+
+        <!-- New Building Fields -->
+        <div id="new-building-group" class="hidden space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Building Name *</label>
+              <input id="form-new-name" type="text" placeholder="e.g., 99 Hudson" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Neighborhood</label>
+              <select id="form-new-neighborhood" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                <option value="Waterfront / Exchange Place">Waterfront / Exchange Place</option>
+                <option value="Newport">Newport</option>
+                <option value="Paulus Hook">Paulus Hook</option>
+                <option value="Grove Street / Historic Downtown">Grove Street / Historic Downtown</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Street Address</label>
+            <input id="form-new-address" type="text" placeholder="e.g., 99 Hudson St, Jersey City" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Nearest Daycare</label>
+              <select id="form-new-daycare" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                <option value="The Goddard School">The Goddard School</option>
+                <option value="Lightbridge Academy">Lightbridge Academy</option>
+                <option value="Primrose School">Primrose School</option>
+                <option value="Bright Horizons">Bright Horizons</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Walk Time (min)</label>
+              <input id="form-new-walk" type="number" min="1" max="20" value="3" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Floor Plan Details -->
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Unit / Floor Plan *</label>
+            <input id="form-unit" type="text" required placeholder="e.g., Unit 1402 (2BR/2BA)" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Monthly Rent ($) *</label>
+            <input id="form-price" type="number" required min="2000" max="15000" placeholder="5150" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Size (<span id="form-unit-label">m²</span>)</label>
+            <input id="form-size" type="number" min="40" max="3000" placeholder="105" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Available Move-In Date</label>
+            <input id="form-movein" type="date" value="2027-03-01" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Concession / Notes</label>
+          <textarea id="form-notes" rows="2" placeholder="e.g., 1 month free on 13-mo lease; great south-facing view, W/D in unit." class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+          <button type="button" onclick="closeAddModal()" class="px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-100 rounded-lg">Cancel</button>
+          <button type="submit" class="px-4 py-2 text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg shadow-sm">Save Listing</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 5. Check-In Report Modal -->
+  <div id="report-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4" role="dialog" aria-modal="true" aria-labelledby="report-modal-title">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-3xl max-h-[90vh] overflow-y-auto animate-fade-up">
+      <div class="flex items-center justify-between px-6 py-4 border-b border-slate-100 sticky top-0 bg-white z-10">
+        <div>
+          <h2 id="report-modal-title" class="text-lg font-bold text-slate-900">Periodic Check-In Report</h2>
+          <p class="text-xs text-slate-500">Generated on <span id="report-date"></span> • Target: Early March 2027 (2BR Family Move)</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="copyReportSummary()" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 transition-all">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" /></svg>
+            Copy Summary
+          </button>
+          <button onclick="closeReportModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="p-6 space-y-6">
+        <!-- Favorites & Concessions Side-by-Side -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="bg-amber-50/70 border border-amber-200 rounded-xl p-4">
+            <h3 class="text-sm font-bold text-amber-900 flex items-center gap-1.5 mb-2">
+              <svg class="w-4 h-4 text-amber-500 fill-amber-400" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+              Top Favorites &amp; Active Tours
+            </h3>
+            <ul id="report-favorites-list" class="space-y-2 text-xs text-slate-700"></ul>
+          </div>
+
+          <div class="bg-emerald-50/70 border border-emerald-200 rounded-xl p-4">
+            <h3 class="text-sm font-bold text-emerald-900 flex items-center gap-1.5 mb-2">
+              <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" /></svg>
+              Buildings with Move-In Concessions
+            </h3>
+            <ul id="report-concessions-list" class="space-y-2 text-xs text-slate-700"></ul>
+          </div>
+        </div>
+
+        <!-- Average 2BR Price by Neighborhood (Visual Bar Chart) -->
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-4">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-sm font-bold text-slate-900">Average 2BR Net Effective Rent by Neighborhood</h3>
+            <span class="text-xs text-slate-500">Midpoint of tracked listings</span>
+          </div>
+          <div id="report-chart" class="space-y-3"></div>
+        </div>
+
+        <!-- 60-Day Lease Notice & March 2027 Move-In Checklist -->
+        <div class="bg-white border border-slate-200 rounded-xl p-4">
+          <h3 class="text-sm font-bold text-slate-900 mb-1">60-Day Notice &amp; Early March 2027 Move-In Checklist</h3>
+          <p class="text-xs text-slate-500 mb-3">Progress is saved automatically in your browser.</p>
+          <div id="report-checklist" class="space-y-2"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification (Never use alert()) -->
+  <div id="toast" class="fixed bottom-5 right-5 z-[60] hidden items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 text-white text-sm font-medium shadow-lg">
+    <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>
+    <span id="toast-msg">Saved!</span>
+  </div>
+
+  <script>
+    // =========================================================================
+    // Constants & Default Data
+    // =========================================================================
+    const STORAGE_KEY = 'jc_apt_daycare_tracker_v2';
+    const CHECKLIST_KEY = 'jc_apt_movein_checklist_v1';
+    const META_KEY = 'jc_apt_daycare_tracker_meta_v1';
+
+    const NEIGHBORHOODS = [
+      'All',
+      'Waterfront / Exchange Place',
+      'Newport',
+      'Paulus Hook',
+      'Grove Street / Historic Downtown'
+    ];
+
+    const STATUS_OPTIONS = [
+      'Tracking',
+      'Tour Scheduled',
+      'Applied',
+      'Favorite',
+      'Dismissed'
+    ];
+
+    const DEFAULT_BUILDINGS = [
+      {
+        id: 'waterside-square-north',
+        name: 'Waterside Square North',
+        address: '45 River Dr S, Jersey City, NJ',
+        neighborhood: 'Newport',
+        rentMin: 4650,
+        rentMax: 5250,
+        concession: '1 mo free on 13-mo lease',
+        hasConcession: true,
+        sizeMinM2: 96,
+        sizeMaxM2: 112,
+        sizeMinSqft: 1030,
+        sizeMaxSqft: 1205,
+        daycares: [
+          { name: 'Bright Horizons', address: 'Newport Center', walkMin: 3, distM: 240 },
+          { name: 'Lightbridge Academy', address: 'River Dr S', walkMin: 5, distM: 400 }
+        ],
+        status: 'Favorite',
+        lastChecked: '2026-12-25',
+        notes: 'Direct Hudson River promenade access in Newport with easy stroller walk to Bright Horizons.',
+        officialUrl: 'https://www.newportrentals.com/apartments-jersey-city-for-rent/waterside-square-north/',
+        officialLabel: 'Official Floor Plans',
+        floorPlans: [
+          { unit: '2BR/2BA River View A', price: 4650, sizeM2: 96, sizeSqft: 1030, moveIn: '2027-03-01', note: 'Net effective w/ 1 mo free.' },
+          { unit: '2BR/2BA Corner B', price: 5250, sizeM2: 112, sizeSqft: 1205, moveIn: '2027-03-05', note: 'Split bedrooms, ideal for nursery.' }
+        ]
+      },
+      {
+        id: 'newport-riverside-aquablu',
+        name: 'Riverside / Aquablu / Beach / Laguna',
+        address: 'Newport Pkwy & Washington Blvd, Jersey City, NJ',
+        neighborhood: 'Newport',
+        rentMin: 4720,
+        rentMax: 5490,
+        concession: '0.5 mo free (select 2BR)',
+        hasConcession: true,
+        sizeMinM2: 98,
+        sizeMaxM2: 118,
+        sizeMinSqft: 1055,
+        sizeMaxSqft: 1270,
+        daycares: [
+          { name: 'Bright Horizons', address: 'Newport Center', walkMin: 4, distM: 320 }
+        ],
+        status: 'Tracking',
+        lastChecked: '2026-12-25',
+        notes: 'Newport Rentals collection featuring family-friendly plazas, playgrounds, and quick PATH access.',
+        officialUrl: 'https://www.newportrentals.com/apartments-jersey-city-for-rent/',
+        officialLabel: 'Newport Rentals Plans',
+        floorPlans: [
+          { unit: '2BR/2BA Aquablu Tier 03', price: 4980, sizeM2: 104, sizeSqft: 1120, moveIn: '2027-03-01', note: 'Floor-to-ceiling glass, W/D in unit.' },
+          { unit: '2BR/2BA Laguna Plan L2', price: 5490, sizeM2: 118, sizeSqft: 1270, moveIn: '2027-03-01', note: 'Spacious waterfront exposure.' }
+        ]
+      },
+      {
+        id: 'the-one-jc',
+        name: 'The One Jersey City',
+        address: '110 1st St, Jersey City, NJ',
+        neighborhood: 'Grove Street / Historic Downtown',
+        rentMin: 4950,
+        rentMax: 5600,
+        concession: 'None listed',
+        hasConcession: false,
+        sizeMinM2: 95,
+        sizeMaxM2: 110,
+        sizeMinSqft: 1022,
+        sizeMaxSqft: 1185,
+        daycares: [
+          { name: 'The Goddard School', address: 'Powerhouse Arts District', walkMin: 3, distM: 220 },
+          { name: 'Primrose School', address: 'Downtown JC', walkMin: 5, distM: 390 }
+        ],
+        status: 'Tour Scheduled',
+        lastChecked: '2026-12-24',
+        notes: 'Powerhouse Arts District location bridging Grove St PATH and the Waterfront.',
+        officialUrl: 'https://theonenj.com/',
+        officialLabel: 'Official Website',
+        floorPlans: [
+          { unit: '2BR/2BA Plan 2A', price: 4950, sizeM2: 95, sizeSqft: 1022, moveIn: '2027-03-01', note: 'Open kitchen, quiet inner exposure.' },
+          { unit: '2BR/2BA Corner 2D', price: 5600, sizeM2: 110, sizeSqft: 1185, moveIn: '2027-03-05', note: 'Large living/dining area.' }
+        ]
+      },
+      {
+        id: 'liberty-towers',
+        name: 'Liberty Towers',
+        address: '33 Hudson St, Jersey City, NJ',
+        neighborhood: 'Paulus Hook',
+        rentMin: 5200,
+        rentMax: 5850,
+        concession: 'None listed',
+        hasConcession: false,
+        sizeMinM2: 100,
+        sizeMaxM2: 115,
+        sizeMinSqft: 1070,
+        sizeMaxSqft: 1245,
+        daycares: [
+          { name: 'The Goddard School', address: 'Paulus Hook / Hudson St', walkMin: 2, distM: 140 },
+          { name: 'Bright Horizons', address: 'Exchange Place', walkMin: 4, distM: 310 }
+        ],
+        status: 'Favorite',
+        lastChecked: '2026-12-25',
+        notes: 'Prime Paulus Hook & Exchange Place location right by Light Rail, PATH, and ferry.',
+        officialUrl: 'https://verisresidential.com/jersey-city-nj-apartments/liberty-towers/',
+        officialLabel: 'Veris Floor Plans',
+        floorPlans: [
+          { unit: '2BR/2BA Line A (High Floor)', price: 5450, sizeM2: 104, sizeSqft: 1120, moveIn: '2027-03-01', note: 'Hudson River glimpse, W/D in unit.' },
+          { unit: '2BR/2BA Corner B', price: 5850, sizeM2: 115, sizeSqft: 1245, moveIn: '2027-03-05', note: 'Wrap-around windows, huge island.' }
+        ]
+      },
+      {
+        id: 'haus25',
+        name: 'Haus25',
+        address: '25 Christopher Columbus Dr, Jersey City, NJ',
+        neighborhood: 'Waterfront / Exchange Place',
+        rentMin: 5300,
+        rentMax: 5950,
+        concession: '1 mo free on select units',
+        hasConcession: true,
+        sizeMinM2: 93,
+        sizeMaxM2: 116,
+        sizeMinSqft: 1003,
+        sizeMaxSqft: 1245,
+        daycares: [
+          { name: 'Lightbridge Academy', address: 'Downtown JC', walkMin: 4, distM: 310 },
+          { name: 'The Goddard School', address: 'Paulus Hook', walkMin: 5, distM: 400 }
+        ],
+        status: 'Tracking',
+        lastChecked: '2026-12-24',
+        notes: 'Modern Veris Residential tower with a massive kids playroom, terrace, and pool.',
+        officialUrl: 'https://verisresidential.com/the-waterfront-jersey-city-nj-apartments/',
+        officialLabel: 'Veris Waterfront',
+        floorPlans: [
+          { unit: '2BR/2BA Tier 04', price: 5300, sizeM2: 93, sizeSqft: 1003, moveIn: '2027-03-01', note: 'Smart home controls, tall ceilings.' },
+          { unit: '2BR/2BA Tier 09 Corner', price: 5950, sizeM2: 116, sizeSqft: 1245, moveIn: '2027-03-01', note: 'Open skyline views.' }
+        ]
+      },
+      {
+        id: 'sable',
+        name: 'Sable',
+        address: '75 Park Ln S / Waterfront, Jersey City, NJ',
+        neighborhood: 'Waterfront / Exchange Place',
+        rentMin: 5150,
+        rentMax: 5750,
+        concession: '1 mo free',
+        hasConcession: true,
+        sizeMinM2: 97,
+        sizeMaxM2: 114,
+        sizeMinSqft: 1045,
+        sizeMaxSqft: 1225,
+        daycares: [
+          { name: 'Bright Horizons', address: 'Exchange Place', walkMin: 3, distM: 230 }
+        ],
+        status: 'Tracking',
+        lastChecked: '2026-12-25',
+        notes: 'Veris Residential waterfront community with sleek finishes and quick access to PATH.',
+        officialUrl: 'https://verisresidential.com/the-waterfront-jersey-city-nj-apartments/',
+        officialLabel: 'Veris Waterfront',
+        floorPlans: [
+          { unit: '2BR/2BA Plan S2', price: 5150, sizeM2: 97, sizeSqft: 1045, moveIn: '2027-03-01', note: 'Net effective w/ 1 mo free.' }
+        ]
+      },
+      {
+        id: 'paulus-hook-collection',
+        name: 'Paulus Hook Collection (Veris)',
+        address: 'Washington St & Warren St, Jersey City, NJ',
+        neighborhood: 'Paulus Hook',
+        rentMin: 4890,
+        rentMax: 5650,
+        concession: '1.5 mo free (select leases)',
+        hasConcession: true,
+        sizeMinM2: 94,
+        sizeMaxM2: 115,
+        sizeMinSqft: 1012,
+        sizeMaxSqft: 1240,
+        daycares: [
+          { name: 'The Goddard School', address: 'Paulus Hook', walkMin: 2, distM: 160 },
+          { name: 'Primrose School', address: 'Waterfront South', walkMin: 4, distM: 320 }
+        ],
+        status: 'Tracking',
+        lastChecked: '2026-12-24',
+        notes: 'Quiet, tree-lined Paulus Hook streets with top elementary & daycare access.',
+        officialUrl: 'https://verisresidential.com/paulus-hook-jersey-city-nj-apartments/',
+        officialLabel: 'Paulus Hook Plans',
+        floorPlans: [
+          { unit: '2BR/2BA Classic PH', price: 4890, sizeM2: 94, sizeSqft: 1012, moveIn: '2027-03-01', note: 'Steps from waterfront walkway.' },
+          { unit: '2BR/2BA Marina View', price: 5650, sizeM2: 115, sizeSqft: 1240, moveIn: '2027-03-05', note: 'Updated kitchen, generous closets.' }
+        ]
+      },
+      {
+        id: 'liberty-harbor',
+        name: 'Liberty Harbor',
+        address: '30 Regent St / 18 Park View Ave, Jersey City, NJ',
+        neighborhood: 'Grove Street / Historic Downtown',
+        rentMin: 4550,
+        rentMax: 4990,
+        concession: '$1,500 move-in credit',
+        hasConcession: true,
+        sizeMinM2: 88,
+        sizeMaxM2: 106,
+        sizeMinSqft: 947,
+        sizeMaxSqft: 1140,
+        daycares: [
+          { name: 'Primrose School', address: 'Liberty Harbor', walkMin: 2, distM: 150 },
+          { name: 'Lightbridge Academy', address: 'Marin Blvd', walkMin: 4, distM: 310 }
+        ],
+        status: 'Tracking',
+        lastChecked: '2026-12-25',
+        notes: 'Neighborhood feel next to parks and Light Rail, slightly calmer and better value per sq ft.',
+        officialUrl: 'https://www.libertyharbor.com/availability/',
+        officialLabel: 'Official Availability',
+        floorPlans: [
+          { unit: '2BR/2BA Parkside', price: 4550, sizeM2: 88, sizeSqft: 947, moveIn: '2027-03-01', note: '$1,500 credit on March move-in.' },
+          { unit: '2BR/2BA Regent Corner', price: 4990, sizeM2: 106, sizeSqft: 1140, moveIn: '2027-03-01', note: 'Bright south exposure.' }
+        ]
+      },
+      {
+        id: 'the-morgan',
+        name: 'The Morgan at Provost Square',
+        address: '160 Morgan St, Jersey City, NJ',
+        neighborhood: 'Grove Street / Historic Downtown',
+        rentMin: 5420,
+        rentMax: 6050,
+        concession: 'None listed',
+        hasConcession: false,
+        sizeMinM2: 100,
+        sizeMaxM2: 112,
+        sizeMinSqft: 1077,
+        sizeMaxSqft: 1207,
+        daycares: [
+          { name: 'The Goddard School', address: 'Morgan St', walkMin: 1, distM: 60 }
+        ],
+        status: 'Tracking',
+        lastChecked: '2026-12-24',
+        notes: 'Short walk to Grove St PATH and Newport waterfront; cobblestone courtyard plaza.',
+        officialUrl: 'https://theonenj.com/',
+        officialLabel: 'Area Floor Plans',
+        floorPlans: [
+          { unit: '2BR/2BA Residence 1104', price: 5420, sizeM2: 100, sizeSqft: 1077, moveIn: '2027-03-01', note: 'Quiet courtyard view.' }
+        ]
+      },
+      {
+        id: 'grove-pointe-downtown',
+        name: 'Grove Street Plaza Residences',
+        address: 'Christopher Columbus Dr & Marin Blvd, Jersey City, NJ',
+        neighborhood: 'Grove Street / Historic Downtown',
+        rentMin: 4680,
+        rentMax: 5220,
+        concession: 'None listed',
+        hasConcession: false,
+        sizeMinM2: 92,
+        sizeMaxM2: 108,
+        sizeMinSqft: 990,
+        sizeMaxSqft: 1162,
+        daycares: [
+          { name: 'Lightbridge Academy', address: 'Marin Blvd', walkMin: 2, distM: 170 },
+          { name: 'Primrose School', address: 'Downtown JC', walkMin: 5, distM: 380 }
+        ],
+        status: 'Tracking',
+        lastChecked: '2026-12-23',
+        notes: 'Steps from Grove St PATH, Newark Ave Pedestrian Plaza, and neighborhood cafés.',
+        officialUrl: 'https://www.libertyharbor.com/availability/',
+        officialLabel: 'Official Availability',
+        floorPlans: [
+          { unit: '2BR/2BA Plaza Layout', price: 4680, sizeM2: 92, sizeSqft: 990, moveIn: '2027-03-01', note: 'Ideal hybrid commute to NYC.' }
+        ]
+      }
+    ];
+
+    const DEFAULT_CHECKLIST = [
+      { id: 'c1', text: 'Submit 60-day lease non-renewal notice for current apartment (End of Dec 2026)', due: 'Dec 31, 2026', done: false },
+      { id: 'c2', text: 'Confirm daycare waitlist/spot availability (Learning Ladders, Waterfront Montessori, Smart Start)', due: 'Jan 5, 2027', done: false },
+      { id: 'c3', text: 'Schedule in-person or virtual tours for top 3 favorites', due: 'Jan 12, 2027', done: false },
+      { id: 'c4', text: 'Prepare application packet (pay stubs, W-2s, credit check, IDs)', due: 'Jan 18, 2027', done: false },
+      { id: 'c5', text: 'Sign 2BR lease targeting early March 2027 move-in date', due: 'Jan 25, 2027', done: false },
+      { id: 'c6', text: 'Book moving company & reserve building freight elevator', due: 'Feb 5, 2027', done: false },
+      { id: 'c7', text: 'Set up PSE&G electric/gas, internet & renters insurance', due: 'Feb 22, 2027', done: false }
+    ];
+
+    // =========================================================================
+    // Application State
+    // =========================================================================
+    let buildings = [];
+    let checklist = [];
+    let currentUnit = 'metric'; // 'metric' | 'imperial'
+    let currentNeighborhood = 'All';
+    let currentViewMode = 'grid'; // 'grid' | 'table'
+    let addMode = 'existing'; // 'existing' | 'new'
+    let expandedCards = new Set();
+    let dataLastUpdated = null;
+    let dataSourceMode = 'fallback'; // 'external' | 'imported' | 'localStorage' | 'fallback'
+    let importedFileName = null;
+
+    // =========================================================================
+    // Initialization & External Data Loading
+    // =========================================================================
+    async function init() {
+      loadChecklist();
+      renderNeighborhoodPills();
+      updateRentSliderLabel();
+      await loadDataFromSources(false);
+    }
+
+    function loadChecklist() {
+      try {
+        const savedCl = localStorage.getItem(CHECKLIST_KEY);
+        checklist = savedCl ? JSON.parse(savedCl) : JSON.parse(JSON.stringify(DEFAULT_CHECKLIST));
+      } catch (e) {
+        checklist = JSON.parse(JSON.stringify(DEFAULT_CHECKLIST));
+      }
+    }
+
+    function updateDataBadge() {
+      const badge = document.getElementById('data-source-badge');
+      const label = document.getElementById('last-updated-label');
+      const sourceText = document.getElementById('data-source-text');
+
+      if (dataSourceMode === 'external') {
+        badge.className = 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-sky-50 text-sky-700 border border-sky-200';
+        const formatted = dataLastUpdated ? formatTimestamp(dataLastUpdated) : 'Live';
+        label.textContent = `Last Updated: ${formatted}`;
+        sourceText.textContent = './data.json (live)';
+      } else if (dataSourceMode === 'imported') {
+        badge.className = 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-violet-50 text-violet-700 border border-violet-200';
+        const formatted = dataLastUpdated ? formatTimestamp(dataLastUpdated) : 'Loaded';
+        label.textContent = `Loaded: ${formatted}`;
+        sourceText.textContent = `${importedFileName || 'data.json'} (imported)`;
+      } else if (dataSourceMode === 'localStorage') {
+        badge.className = 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200';
+        label.textContent = dataLastUpdated ? `Local edits • ${formatTimestamp(dataLastUpdated)}` : 'Local browser state';
+        sourceText.textContent = 'localStorage (offline)';
+      } else {
+        badge.className = 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200';
+        label.textContent = 'Built-in snapshot';
+        sourceText.textContent = window.location.protocol === 'file:'
+          ? 'Built-in snapshot (file:// blocks fetch — use Import JSON or a local server)'
+          : 'Built-in fallback (./data.json unavailable)';
+      }
+    }
+
+    function formatTimestamp(ts) {
+      try {
+        const d = new Date(ts);
+        if (isNaN(d.getTime())) return ts;
+        return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+      } catch (e) {
+        return ts;
+      }
+    }
+
+    async function loadDataFromSources(forceRefresh = false) {
+      const reloadIcon = document.getElementById('reload-icon');
+      if (reloadIcon && forceRefresh) reloadIcon.classList.add('animate-spin');
+
+      let loadedFromExternal = false;
+      const isFileProtocol = window.location.protocol === 'file:';
+
+      // 1. Try cache-busted fetch of ./data.json when served over HTTP(S)
+      if (!isFileProtocol) {
+        try {
+          const res = await fetch(`./data.json?t=${Date.now()}`, { cache: 'no-store' });
+          if (res.ok) {
+            const payload = await res.json();
+            const list = Array.isArray(payload) ? payload : payload.buildings;
+            if (Array.isArray(list) && list.length > 0) {
+              buildings = list;
+              dataLastUpdated = (!Array.isArray(payload) && payload.lastUpdated) ? payload.lastUpdated : new Date().toISOString();
+              dataSourceMode = 'external';
+              importedFileName = null;
+              loadedFromExternal = true;
+              if (!Array.isArray(payload) && Array.isArray(payload.checklist)) {
+                checklist = payload.checklist;
+                saveChecklist();
+              }
+              // Mirror latest external data into localStorage
+              try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(buildings));
+                localStorage.setItem(META_KEY, JSON.stringify({ lastUpdated: dataLastUpdated, sourceMode: 'external' }));
+              } catch (e) {}
+            }
+          }
+        } catch (err) {
+          console.info('External ./data.json not available, using fallback:', err.message);
+        }
+      }
+
+      // 2. Graceful fallback to localStorage, then built-in DEFAULT_BUILDINGS
+      if (!loadedFromExternal) {
+        try {
+          const saved = localStorage.getItem(STORAGE_KEY);
+          if (saved) {
+            const parsed = JSON.parse(saved);
+            if (Array.isArray(parsed) && parsed.length > 0) {
+              buildings = parsed;
+              let meta = null;
+              try { meta = JSON.parse(localStorage.getItem(META_KEY) || 'null'); } catch (e) {}
+              if (meta && meta.sourceMode === 'imported') {
+                dataSourceMode = 'imported';
+                importedFileName = meta.fileName || 'data.json';
+                dataLastUpdated = meta.lastUpdated || null;
+              } else {
+                dataSourceMode = 'localStorage';
+                dataLastUpdated = (meta && meta.lastUpdated) || null;
+              }
+            } else {
+              throw new Error('Empty saved buildings list');
+            }
+          } else {
+            buildings = JSON.parse(JSON.stringify(DEFAULT_BUILDINGS));
+            dataSourceMode = 'fallback';
+            dataLastUpdated = null;
+          }
+        } catch (e) {
+          buildings = JSON.parse(JSON.stringify(DEFAULT_BUILDINGS));
+          dataSourceMode = 'fallback';
+          dataLastUpdated = null;
+        }
+      }
+
+      if (reloadIcon && forceRefresh) {
+        setTimeout(() => reloadIcon.classList.remove('animate-spin'), 350);
+      }
+
+      updateDataBadge();
+      populateExistingBuildingSelect();
+      applyFilters();
+      updateKPIs();
+
+      if (forceRefresh) {
+        if (loadedFromExternal) {
+          showToast('Reloaded latest data from ./data.json');
+        } else if (isFileProtocol) {
+          showToast('file:// blocks fetch — use Import JSON or open via local server');
+        } else {
+          showToast('No ./data.json found — using fallback data');
+        }
+      }
+    }
+
+    function reloadExternalData() {
+      loadDataFromSources(true);
+    }
+
+    async function handleImportJson(event) {
+      const file = event.target.files && event.target.files[0];
+      event.target.value = '';
+      if (!file) return;
+
+      try {
+        const text = await file.text();
+        const payload = JSON.parse(text);
+        const list = Array.isArray(payload) ? payload : payload.buildings;
+        if (!Array.isArray(list) || list.length === 0) {
+          showToast('Invalid JSON: expected a non-empty buildings list');
+          return;
+        }
+
+        buildings = list.map((b, i) => ({
+          ...b,
+          id: b.id || `imported-${Date.now()}-${i}`,
+          daycares: Array.isArray(b.daycares) ? b.daycares : [],
+          floorPlans: Array.isArray(b.floorPlans) ? b.floorPlans : [],
+          hasConcession: Boolean(b.hasConcession)
+        }));
+        dataLastUpdated = (!Array.isArray(payload) && payload.lastUpdated) ? payload.lastUpdated : new Date().toISOString();
+        dataSourceMode = 'imported';
+        importedFileName = file.name;
+
+        if (!Array.isArray(payload) && Array.isArray(payload.checklist)) {
+          checklist = payload.checklist;
+          saveChecklist();
+        }
+
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(buildings));
+          localStorage.setItem(META_KEY, JSON.stringify({
+            lastUpdated: dataLastUpdated,
+            sourceMode: 'imported',
+            fileName: importedFileName
+          }));
+        } catch (e) {
+          console.warn('Could not persist imported data to localStorage', e);
+        }
+
+        updateDataBadge();
+        populateExistingBuildingSelect();
+        applyFilters();
+        updateKPIs();
+        showToast(`Loaded ${buildings.length} buildings from ${file.name}`);
+      } catch (err) {
+        console.error('Failed to import JSON:', err);
+        showToast('Could not parse JSON file — check file format');
+      }
+    }
+
+    function exportDataJson() {
+      const payload = {
+        lastUpdated: new Date().toISOString(),
+        buildings: buildings,
+        checklist: checklist
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'data.json';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Exported data.json — place it next to this HTML file');
+    }
+
+    function saveData() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(buildings));
+        dataLastUpdated = new Date().toISOString();
+        if (dataSourceMode !== 'external' && dataSourceMode !== 'imported') {
+          dataSourceMode = 'localStorage';
+        }
+        localStorage.setItem(META_KEY, JSON.stringify({
+          lastUpdated: dataLastUpdated,
+          sourceMode: dataSourceMode,
+          fileName: importedFileName
+        }));
+        updateDataBadge();
+      } catch (e) {
+        console.warn('Could not save to localStorage', e);
+      }
+    }
+
+    function saveChecklist() {
+      try {
+        localStorage.setItem(CHECKLIST_KEY, JSON.stringify(checklist));
+      } catch (e) {}
+    }
+
+    function resetDemoData() {
+      buildings = JSON.parse(JSON.stringify(DEFAULT_BUILDINGS));
+      checklist = JSON.parse(JSON.stringify(DEFAULT_CHECKLIST));
+      dataSourceMode = 'localStorage';
+      importedFileName = null;
+      saveData();
+      saveChecklist();
+      populateExistingBuildingSelect();
+      applyFilters();
+      updateKPIs();
+      showToast('Restored default Jersey City sample data');
+    }
+
+    // =========================================================================
+    // Formatting Helpers
+    // =========================================================================
+    function fmtCurrency(n) {
+      return '$' + Math.round(n).toLocaleString('en-US');
+    }
+
+    function fmtSizeRange(b) {
+      if (currentUnit === 'metric') {
+        return `${b.sizeMinM2}–${b.sizeMaxM2} m²`;
+      }
+      return `${b.sizeMinSqft.toLocaleString()}–${b.sizeMaxSqft.toLocaleString()} sq ft`;
+    }
+
+    function fmtPlanSize(fp) {
+      if (currentUnit === 'metric') {
+        return `${fp.sizeM2 || Math.round((fp.sizeSqft || 0) * 0.0929)} m²`;
+      }
+      return `${(fp.sizeSqft || Math.round((fp.sizeM2 || 0) * 10.764)).toLocaleString()} sq ft`;
+    }
+
+    function fmtDistance(distM) {
+      if (currentUnit === 'metric') {
+        return `${distM} m`;
+      }
+      const mi = distM / 1609.34;
+      return `${mi < 0.1 ? '<0.1' : mi.toFixed(2)} mi`;
+    }
+
+    function getStatusBadgeClass(status) {
+      switch (status) {
+        case 'Favorite': return 'bg-amber-50 text-amber-800 border-amber-200';
+        case 'Tour Scheduled': return 'bg-indigo-50 text-indigo-700 border-indigo-200';
+        case 'Applied': return 'bg-emerald-50 text-emerald-700 border-emerald-200';
+        case 'Dismissed': return 'bg-slate-100 text-slate-500 border-slate-200';
+        default: return 'bg-slate-50 text-slate-700 border-slate-200';
+      }
+    }
+
+    function getNeighborhoodShort(n) {
+      if (n.startsWith('Waterfront')) return 'Waterfront';
+      if (n.startsWith('Grove Street')) return 'Grove St / Downtown';
+      return n;
+    }
+
+    function getMinWalk(b) {
+      if (!b.daycares || b.daycares.length === 0) return 99;
+      return Math.min(...b.daycares.map(d => d.walkMin));
+    }
+
+    function getNearestDaycare(b) {
+      if (!b.daycares || b.daycares.length === 0) return { name: 'None', walkMin: 99, distM: 0 };
+      return b.daycares.reduce((prev, curr) => curr.walkMin < prev.walkMin ? curr : prev);
+    }
+
+    // =========================================================================
+    // Unit & View Toggles
+    // =========================================================================
+    function setUnit(unit) {
+      currentUnit = unit;
+      const metricBtn = document.getElementById('unit-metric-btn');
+      const impBtn = document.getElementById('unit-imperial-btn');
+      if (unit === 'metric') {
+        metricBtn.className = 'px-2.5 py-1.5 text-xs font-semibold rounded-md transition-all bg-white text-indigo-700 shadow-sm';
+        impBtn.className = 'px-2.5 py-1.5 text-xs font-semibold rounded-md transition-all text-slate-600 hover:text-slate-900';
+      } else {
+        impBtn.className = 'px-2.5 py-1.5 text-xs font-semibold rounded-md transition-all bg-white text-indigo-700 shadow-sm';
+        metricBtn.className = 'px-2.5 py-1.5 text-xs font-semibold rounded-md transition-all text-slate-600 hover:text-slate-900';
+      }
+      document.querySelectorAll('.unit-area-label').forEach(el => {
+        el.textContent = unit === 'metric' ? 'm²' : 'sq ft';
+      });
+      document.getElementById('form-unit-label').textContent = unit === 'metric' ? 'm²' : 'sq ft';
+      updateKPIs();
+      applyFilters();
+    }
+
+    function setViewMode(mode) {
+      currentViewMode = mode;
+      const gridBtn = document.getElementById('view-grid-btn');
+      const tableBtn = document.getElementById('view-table-btn');
+      const cardsEl = document.getElementById('cards-container');
+      const tableEl = document.getElementById('table-container');
+
+      if (mode === 'grid') {
+        gridBtn.className = 'inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold rounded-md transition-all bg-white text-slate-900 shadow-sm';
+        tableBtn.className = 'inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold rounded-md transition-all text-slate-600 hover:text-slate-900';
+        cardsEl.classList.remove('hidden');
+        tableEl.classList.add('hidden');
+      } else {
+        tableBtn.className = 'inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold rounded-md transition-all bg-white text-slate-900 shadow-sm';
+        gridBtn.className = 'inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold rounded-md transition-all text-slate-600 hover:text-slate-900';
+        tableEl.classList.remove('hidden');
+        cardsEl.classList.add('hidden');
+      }
+    }
+
+    // =========================================================================
+    // Neighborhood Pills & Filtering
+    // =========================================================================
+    function renderNeighborhoodPills() {
+      const container = document.getElementById('neighborhood-pills');
+      container.innerHTML = NEIGHBORHOODS.map(n => {
+        const isActive = n === currentNeighborhood;
+        const cls = isActive
+          ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm'
+          : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100 hover:text-slate-900';
+        return `<button onclick="selectNeighborhood('${n}')" class="px-3 py-1.5 rounded-full text-xs font-semibold border whitespace-nowrap transition-all ${cls}">${n}</button>`;
+      }).join('');
+    }
+
+    function selectNeighborhood(n) {
+      currentNeighborhood = n;
+      renderNeighborhoodPills();
+      applyFilters();
+    }
+
+    function updateRentSliderLabel() {
+      const val = Number(document.getElementById('rent-slider').value);
+      document.getElementById('rent-slider-val').textContent = val >= 7500 ? 'Any' : fmtCurrency(val);
+    }
+
+    function resetFilters() {
+      currentNeighborhood = 'All';
+      document.getElementById('search-input').value = '';
+      document.getElementById('daycare-filter').value = 'All';
+      document.getElementById('rent-slider').value = 7000;
+      document.getElementById('sort-select').value = 'price-asc';
+      document.getElementById('hide-dismissed').checked = true;
+      renderNeighborhoodPills();
+      updateRentSliderLabel();
+      applyFilters();
+    }
+
+    function applyFilters() {
+      const search = document.getElementById('search-input').value.trim().toLowerCase();
+      const daycare = document.getElementById('daycare-filter').value;
+      const maxRent = Number(document.getElementById('rent-slider').value);
+      const sortBy = document.getElementById('sort-select').value;
+      const hideDismissed = document.getElementById('hide-dismissed').checked;
+
+      let filtered = buildings.filter(b => {
+        if (hideDismissed && b.status === 'Dismissed') return false;
+        if (currentNeighborhood !== 'All' && b.neighborhood !== currentNeighborhood) return false;
+        if (maxRent < 7500 && b.rentMin > maxRent) return false;
+        if (daycare !== 'All' && !b.daycares.some(d => d.name.toLowerCase().includes(daycare.toLowerCase()))) return false;
+        if (search) {
+          const hay = [
+            b.name,
+            b.address,
+            b.neighborhood,
+            b.notes,
+            b.concession,
+            ...b.daycares.map(d => d.name),
+            ...b.floorPlans.map(fp => `${fp.unit} ${fp.note}`)
+          ].join(' ').toLowerCase();
+          if (!hay.includes(search)) return false;
+        }
+        return true;
+      });
+
+      // Sorting
+      filtered.sort((a, b) => {
+        if (sortBy === 'price-asc') return a.rentMin - b.rentMin;
+        if (sortBy === 'size-desc') return b.sizeMaxM2 - a.sizeMaxM2;
+        if (sortBy === 'walk-asc') return getMinWalk(a) - getMinWalk(b);
+        return 0;
+      });
+
+      document.getElementById('showing-count').textContent = filtered.length;
+      document.getElementById('total-count').textContent = buildings.length;
+
+      const emptyEl = document.getElementById('empty-state');
+      if (filtered.length === 0) {
+        emptyEl.classList.remove('hidden');
+        document.getElementById('cards-container').innerHTML = '';
+        document.getElementById('table-body').innerHTML = '';
+      } else {
+        emptyEl.classList.add('hidden');
+        renderCards(filtered);
+        renderTable(filtered);
+      }
+    }
+
+    // =========================================================================
+    // KPI Calculations
+    // =========================================================================
+    function updateKPIs() {
+      const active = buildings.filter(b => b.status !== 'Dismissed');
+      const favCount = buildings.filter(b => b.status === 'Favorite').length;
+      const dismissedCount = buildings.filter(b => b.status === 'Dismissed').length;
+      const totalPlans = active.reduce((acc, b) => acc + (b.floorPlans?.length || 0), 0);
+      const concessionCount = active.filter(b => b.hasConcession).length;
+
+      const avgRent = active.length
+        ? active.reduce((acc, b) => acc + (b.rentMin + b.rentMax) / 2, 0) / active.length
+        : 0;
+
+      const avgWalk = active.length
+        ? active.reduce((acc, b) => acc + getMinWalk(b), 0) / active.length
+        : 0;
+
+      const avgDistM = active.length
+        ? active.reduce((acc, b) => acc + getNearestDaycare(b).distM, 0) / active.length
+        : 0;
+
+      document.getElementById('kpi-total-buildings').textContent = active.length;
+      document.getElementById('kpi-favorites-sub').textContent = `${favCount} favorited • ${dismissedCount} dismissed`;
+      document.getElementById('kpi-total-plans').textContent = totalPlans;
+      document.getElementById('kpi-concessions-sub').textContent = `${concessionCount} bldgs w/ concessions`;
+      document.getElementById('kpi-avg-rent').textContent = fmtCurrency(avgRent);
+      document.getElementById('kpi-avg-walk').textContent = `${avgWalk.toFixed(1)} min`;
+      document.getElementById('kpi-avg-dist-sub').textContent = `~${fmtDistance(Math.round(avgDistM))} average distance`;
+    }
+
+    // =========================================================================
+    // Rendering: Cards Grid
+    // =========================================================================
+    function renderCards(list) {
+      const container = document.getElementById('cards-container');
+      container.innerHTML = list.map(b => {
+        const isExpanded = expandedCards.has(b.id);
+        const statusCls = getStatusBadgeClass(b.status);
+        const rentRange = b.rentMin === b.rentMax
+          ? `${fmtCurrency(b.rentMin)}+`
+          : `${fmtCurrency(b.rentMin)}–${fmtCurrency(b.rentMax)}`;
+
+        const daycaresHtml = b.daycares.map(d => `
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-sky-50 text-sky-800 border border-sky-200/70 text-xs font-medium">
+            <svg class="w-3.5 h-3.5 text-sky-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+            ${d.name} <strong class="text-sky-900">~${d.walkMin} min</strong>
+            <span class="text-sky-600/80">(${fmtDistance(d.distM)})</span>
+          </span>
+        `).join('');
+
+        const floorPlansHtml = b.floorPlans.map(fp => `
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 p-2.5 rounded-lg bg-white border border-slate-200">
+            <div>
+              <div class="text-xs font-semibold text-slate-900">${fp.unit}</div>
+              <div class="text-[11px] text-slate-500">${fp.note || 'Standard 2BR layout'} • Avail: ${fp.moveIn || 'Mar 2027'}</div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 text-[11px] font-medium">${fmtPlanSize(fp)}</span>
+              <span class="text-xs font-bold text-indigo-700">${fmtCurrency(fp.price)}/mo</span>
+            </div>
+          </div>
+        `).join('');
+
+        return `
+          <article class="bg-white rounded-2xl border ${b.status === 'Favorite' ? 'border-amber-300 ring-1 ring-amber-100' : 'border-slate-200'} shadow-sm hover:shadow-md transition-all flex flex-col overflow-hidden">
+            <div class="p-4 sm:p-5 space-y-3.5 flex-1">
+              <!-- Card Header -->
+              <div class="flex items-start justify-between gap-3">
+                <div>
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <h3 class="text-base sm:text-lg font-bold text-slate-900 leading-tight">${b.name}</h3>
+                    <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-100">
+                      ${getNeighborhoodShort(b.neighborhood)}
+                    </span>
+                  </div>
+                  <p class="text-xs text-slate-500 mt-0.5 flex items-center gap-1">
+                    <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" /><path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
+                    ${b.address}
+                  </p>
+                </div>
+
+                <!-- Quick Status Selector -->
+                <select onchange="updateBuildingStatus('${b.id}', this.value)" aria-label="Status for ${b.name}" class="text-xs font-semibold px-2.5 py-1.5 rounded-lg border cursor-pointer focus:outline-none focus:ring-2 focus:ring-indigo-500 ${statusCls}">
+                  ${STATUS_OPTIONS.map(s => `<option value="${s}" ${b.status === s ? 'selected' : ''}>${s}</option>`).join('')}
+                </select>
+              </div>
+
+              <!-- Price & Concession Row -->
+              <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-slate-50 border border-slate-100">
+                <div>
+                  <span class="block text-[11px] font-medium text-slate-500 uppercase tracking-wide">2BR Net Effective Range</span>
+                  <span class="text-lg font-bold text-slate-900">${rentRange}</span>
+                  <span class="text-xs text-slate-500">/mo</span>
+                </div>
+                <div class="text-right">
+                  <span class="block text-[11px] font-medium text-slate-500 uppercase tracking-wide">Floor Area</span>
+                  <span class="text-sm font-semibold text-slate-800">${fmtSizeRange(b)}</span>
+                </div>
+                ${b.hasConcession
+                  ? `<div class="w-full pt-2 mt-1 border-t border-slate-200/70 flex items-center gap-1.5 text-xs font-semibold text-emerald-700">
+                      <svg class="w-3.5 h-3.5 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" /></svg>
+                      Concession: ${b.concession}
+                    </div>`
+                  : `<div class="w-full pt-1 text-[11px] text-slate-400">No move-in concession currently listed</div>`
+                }
+              </div>
+
+              <!-- Nearby Daycares -->
+              <div class="space-y-1.5">
+                <span class="text-[11px] font-semibold text-slate-500 uppercase tracking-wide">Nearby Daycare Access</span>
+                <div class="flex flex-wrap gap-1.5">
+                  ${daycaresHtml}
+                </div>
+              </div>
+
+              <!-- Quick Notes -->
+              <p class="text-xs text-slate-600 leading-relaxed">${b.notes}</p>
+            </div>
+
+            <!-- Expandable Floor Plans & Actions Footer -->
+            <div class="px-4 sm:px-5 py-3 bg-slate-50/70 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+              <button onclick="toggleExpand('${b.id}')" class="inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 hover:text-indigo-800">
+                <svg class="w-3.5 h-3.5 transition-transform ${isExpanded ? 'rotate-180' : ''}" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" /></svg>
+                ${isExpanded ? 'Hide' : 'View'} ${b.floorPlans.length} Floor Plan${b.floorPlans.length === 1 ? '' : 's'} &amp; Log
+              </button>
+
+              <div class="flex items-center gap-2">
+                <a href="${b.officialUrl || b.streetEasyUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-600 text-xs font-semibold text-white hover:bg-indigo-700 shadow-sm transition-all">
+                  ${b.officialLabel || 'Official Floor Plans'}
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" /></svg>
+                </a>
+              </div>
+            </div>
+
+            <!-- Expanded Drawer -->
+            <div class="${isExpanded ? 'block' : 'hidden'} px-4 sm:px-5 py-3.5 bg-slate-100/70 border-t border-slate-200 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-slate-700">Logged 2BR Floor Plans</span>
+                <span class="text-[11px] text-slate-500">Last checked: ${b.lastChecked}</span>
+              </div>
+              <div class="space-y-2">
+                ${floorPlansHtml || '<p class="text-xs text-slate-500">No individual units logged yet.</p>'}
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // Rendering: Compact Table View
+    // =========================================================================
+    function renderTable(list) {
+      const tbody = document.getElementById('table-body');
+      tbody.innerHTML = list.map(b => {
+        const nearest = getNearestDaycare(b);
+        const statusCls = getStatusBadgeClass(b.status);
+        const rentRange = b.rentMin === b.rentMax
+          ? `${fmtCurrency(b.rentMin)}+`
+          : `${fmtCurrency(b.rentMin)}–${fmtCurrency(b.rentMax)}`;
+        return `
+          <tr class="hover:bg-slate-50 transition-colors">
+            <td class="py-3 px-4">
+              <div class="font-semibold text-slate-900">${b.name}</div>
+              <div class="text-xs text-slate-500">${b.address}</div>
+            </td>
+            <td class="py-3 px-4">
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-50 text-indigo-700">${getNeighborhoodShort(b.neighborhood)}</span>
+            </td>
+            <td class="py-3 px-4">
+              <div class="font-semibold text-slate-900">${rentRange}</div>
+              ${b.hasConcession ? `<div class="text-[11px] font-medium text-emerald-600">${b.concession}</div>` : ''}
+            </td>
+            <td class="py-3 px-4 text-slate-700 font-medium">${fmtSizeRange(b)}</td>
+            <td class="py-3 px-4">
+              <div class="text-xs font-semibold text-slate-800">${nearest.name}</div>
+              <div class="text-[11px] text-sky-700">~${nearest.walkMin} min (${fmtDistance(nearest.distM)})</div>
+            </td>
+            <td class="py-3 px-4">
+              <select onchange="updateBuildingStatus('${b.id}', this.value)" class="text-xs font-semibold px-2 py-1 rounded-lg border ${statusCls}">
+                ${STATUS_OPTIONS.map(s => `<option value="${s}" ${b.status === s ? 'selected' : ''}>${s}</option>`).join('')}
+              </select>
+            </td>
+            <td class="py-3 px-4 text-right whitespace-nowrap">
+              <a href="${b.officialUrl || b.streetEasyUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 hover:text-indigo-800 hover:underline">
+                ${b.officialLabel || 'Official Floor Plans'}
+                <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" /></svg>
+              </a>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function toggleExpand(id) {
+      if (expandedCards.has(id)) {
+        expandedCards.delete(id);
+      } else {
+        expandedCards.add(id);
+      }
+      applyFilters();
+    }
+
+    function updateBuildingStatus(id, newStatus) {
+      const b = buildings.find(item => item.id === id);
+      if (b) {
+        b.status = newStatus;
+        b.lastChecked = new Date().toISOString().split('T')[0];
+        saveData();
+        updateKPIs();
+        applyFilters();
+        showToast(`${b.name} marked as "${newStatus}"`);
+      }
+    }
+
+    // =========================================================================
+    // Add New Listing / Log Check Modal
+    // =========================================================================
+    function populateExistingBuildingSelect() {
+      const sel = document.getElementById('form-existing-building');
+      sel.innerHTML = buildings.map(b => `<option value="${b.id}">${b.name} (${getNeighborhoodShort(b.neighborhood)})</option>`).join('');
+    }
+
+    function setAddMode(mode) {
+      addMode = mode;
+      const existBtn = document.getElementById('mode-existing-btn');
+      const newBtn = document.getElementById('mode-new-btn');
+      const existGrp = document.getElementById('existing-building-group');
+      const newGrp = document.getElementById('new-building-group');
+
+      if (mode === 'existing') {
+        existBtn.className = 'py-1.5 text-xs font-semibold rounded-lg bg-white text-indigo-700 shadow-sm';
+        newBtn.className = 'py-1.5 text-xs font-semibold rounded-lg text-slate-600 hover:text-slate-900';
+        existGrp.classList.remove('hidden');
+        newGrp.classList.add('hidden');
+      } else {
+        newBtn.className = 'py-1.5 text-xs font-semibold rounded-lg bg-white text-indigo-700 shadow-sm';
+        existBtn.className = 'py-1.5 text-xs font-semibold rounded-lg text-slate-600 hover:text-slate-900';
+        newGrp.classList.remove('hidden');
+        existGrp.classList.add('hidden');
+      }
+    }
+
+    function openAddModal() {
+      populateExistingBuildingSelect();
+      document.getElementById('add-modal').classList.remove('hidden');
+      document.getElementById('add-modal').classList.add('flex');
+    }
+
+    function closeAddModal() {
+      document.getElementById('add-modal').classList.add('hidden');
+      document.getElementById('add-modal').classList.remove('flex');
+      document.getElementById('add-listing-form').reset();
+      document.getElementById('form-movein').value = '2027-03-01';
+    }
+
+    function handleAddListing(e) {
+      e.preventDefault();
+      const unit = document.getElementById('form-unit').value.trim();
+      const price = Number(document.getElementById('form-price').value);
+      const rawSize = Number(document.getElementById('form-size').value) || (currentUnit === 'metric' ? 102 : 1100);
+      const sizeM2 = currentUnit === 'metric' ? Math.round(rawSize) : Math.round(rawSize * 0.0929);
+      const sizeSqft = currentUnit === 'metric' ? Math.round(rawSize * 10.764) : Math.round(rawSize);
+      const moveIn = document.getElementById('form-movein').value || '2027-03-01';
+      const note = document.getElementById('form-notes').value.trim() || 'Logged manually via dashboard';
+      const today = new Date().toISOString().split('T')[0];
+
+      const newPlan = { unit, price, sizeM2, sizeSqft, moveIn, note };
+
+      if (addMode === 'existing') {
+        const bId = document.getElementById('form-existing-building').value;
+        const b = buildings.find(item => item.id === bId);
+        if (b) {
+          b.floorPlans.unshift(newPlan);
+          b.rentMin = Math.min(b.rentMin, price);
+          b.rentMax = Math.max(b.rentMax, price);
+          b.sizeMinM2 = Math.min(b.sizeMinM2, sizeM2);
+          b.sizeMaxM2 = Math.max(b.sizeMaxM2, sizeM2);
+          b.sizeMinSqft = Math.min(b.sizeMinSqft, sizeSqft);
+          b.sizeMaxSqft = Math.max(b.sizeMaxSqft, sizeSqft);
+          b.lastChecked = today;
+          expandedCards.add(b.id);
+          showToast(`Logged ${unit} to ${b.name}`);
+        }
+      } else {
+        const name = document.getElementById('form-new-name').value.trim();
+        if (!name) {
+          showToast('Please enter a building name');
+          return;
+        }
+        const neighborhood = document.getElementById('form-new-neighborhood').value;
+        const address = document.getElementById('form-new-address').value.trim() || 'Jersey City, NJ';
+        const daycareName = document.getElementById('form-new-daycare').value;
+        const walkMin = Number(document.getElementById('form-new-walk').value) || 3;
+
+        const newBldg = {
+          id: 'custom-' + Date.now(),
+          name,
+          address,
+          neighborhood,
+          rentMin: price,
+          rentMax: price,
+          concession: note.toLowerCase().includes('free') ? note : 'Check listing',
+          hasConcession: note.toLowerCase().includes('free'),
+          sizeMinM2: sizeM2,
+          sizeMaxM2: sizeM2,
+          sizeMinSqft: sizeSqft,
+          sizeMaxSqft: sizeSqft,
+          daycares: [{ name: daycareName, address: 'Nearby', walkMin, distM: walkMin * 80 }],
+          status: 'Tracking',
+          lastChecked: today,
+          notes: note,
+          officialUrl: `https://www.newportrentals.com/apartments-jersey-city-for-rent/`,
+          officialLabel: 'Official Floor Plans',
+          floorPlans: [newPlan]
+        };
+        buildings.unshift(newBldg);
+        expandedCards.add(newBldg.id);
+        showToast(`Added ${name} to dashboard`);
+      }
+
+      saveData();
+      updateKPIs();
+      applyFilters();
+      closeAddModal();
+    }
+
+    // =========================================================================
+    // Check-In Report Modal
+    // =========================================================================
+    function openReportModal() {
+      document.getElementById('report-date').textContent = new Date().toLocaleDateString('en-US', {
+        weekday: 'short', month: 'long', day: 'numeric', year: 'numeric'
+      });
+
+      // Favorites & Tours
+      const favs = buildings.filter(b => b.status === 'Favorite' || b.status === 'Tour Scheduled' || b.status === 'Applied');
+      const favList = document.getElementById('report-favorites-list');
+      favList.innerHTML = favs.length
+        ? favs.map(b => `
+            <li class="flex items-center justify-between gap-2 bg-white/80 rounded-lg px-2.5 py-1.5 border border-amber-200/60">
+              <span><strong class="text-slate-900">${b.name}</strong> <span class="text-slate-500">(${b.status})</span></span>
+              <span class="font-semibold text-indigo-700">${fmtCurrency(b.rentMin)}–${fmtCurrency(b.rentMax)}</span>
+            </li>
+          `).join('')
+        : '<li class="text-slate-500">No buildings favorited yet.</li>';
+
+      // Concessions
+      const conc = buildings.filter(b => b.hasConcession && b.status !== 'Dismissed');
+      const concList = document.getElementById('report-concessions-list');
+      concList.innerHTML = conc.length
+        ? conc.map(b => `
+            <li class="flex items-center justify-between gap-2 bg-white/80 rounded-lg px-2.5 py-1.5 border border-emerald-200/60">
+              <strong class="text-slate-900">${b.name}</strong>
+              <span class="font-semibold text-emerald-700">${b.concession}</span>
+            </li>
+          `).join('')
+        : '<li class="text-slate-500">No active concessions tracked.</li>';
+
+      // Neighborhood Bar Chart
+      const groups = {};
+      buildings.filter(b => b.status !== 'Dismissed').forEach(b => {
+        if (!groups[b.neighborhood]) groups[b.neighborhood] = [];
+        groups[b.neighborhood].push((b.rentMin + b.rentMax) / 2);
+      });
+      const chartData = Object.entries(groups).map(([name, prices]) => ({
+        name: getNeighborhoodShort(name),
+        avg: prices.reduce((a, c) => a + c, 0) / prices.length
+      })).sort((a, b) => a.avg - b.avg);
+
+      const maxAvg = Math.max(...chartData.map(d => d.avg), 6500);
+      document.getElementById('report-chart').innerHTML = chartData.map(d => {
+        const pct = Math.round((d.avg / maxAvg) * 100);
+        return `
+          <div>
+            <div class="flex items-center justify-between text-xs mb-1">
+              <span class="font-semibold text-slate-700">${d.name}</span>
+              <span class="font-bold text-slate-900">${fmtCurrency(d.avg)}/mo</span>
+            </div>
+            <div class="w-full h-3 bg-slate-200 rounded-full overflow-hidden">
+              <div class="h-full bg-gradient-to-r from-indigo-500 to-emerald-500 rounded-full transition-all duration-500" style="width: ${pct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Checklist
+      renderChecklist();
+
+      document.getElementById('report-modal').classList.remove('hidden');
+      document.getElementById('report-modal').classList.add('flex');
+    }
+
+    function renderChecklist() {
+      document.getElementById('report-checklist').innerHTML = checklist.map(item => `
+        <label class="flex items-start gap-2.5 p-2.5 rounded-lg border ${item.done ? 'bg-slate-50 border-slate-200 opacity-75' : 'bg-white border-slate-200 hover:border-indigo-300'} cursor-pointer transition-all">
+          <input type="checkbox" ${item.done ? 'checked' : ''} onchange="toggleChecklistItem('${item.id}')" class="mt-0.5 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
+          <div class="flex-1">
+            <span class="text-xs font-medium ${item.done ? 'line-through text-slate-400' : 'text-slate-800'}">${item.text}</span>
+          </div>
+          <span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-slate-100 text-slate-600 shrink-0">${item.due}</span>
+        </label>
+      `).join('');
+    }
+
+    function toggleChecklistItem(id) {
+      const item = checklist.find(c => c.id === id);
+      if (item) {
+        item.done = !item.done;
+        saveChecklist();
+        renderChecklist();
+      }
+    }
+
+    function closeReportModal() {
+      document.getElementById('report-modal').classList.add('hidden');
+      document.getElementById('report-modal').classList.remove('flex');
+    }
+
+    function copyReportSummary() {
+      const favs = buildings.filter(b => b.status === 'Favorite' || b.status === 'Tour Scheduled').map(b => `- ${b.name}: ${fmtCurrency(b.rentMin)}-${fmtCurrency(b.rentMax)} (${b.status})`).join('\n');
+      const text = `Jersey City 2BR Apartment & Daycare Check-In Report (Target: Early Mar 2027)\n\nFavorites & Tours:\n${favs || '- None yet'}\n\nTracked Buildings: ${buildings.filter(b => b.status !== 'Dismissed').length}\nActive Concessions: ${buildings.filter(b => b.hasConcession).length}`;
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast('Report summary copied to clipboard!');
+    }
+
+    // =========================================================================
+    // Toast Notification
+    // =========================================================================
+    let toastTimer;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.add('hidden');
+        el.classList.remove('flex');
+      }, 2800);
+    }
+
+    // Boot
+    window.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
