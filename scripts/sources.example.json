@@ -1,0 +1,24 @@
+{
+  "waterside-square-north": {
+    "adapter": "auto",
+    "url": "https://www.newportrentals.com/apartments-jersey-city-for-rent/waterside-square-north/"
+  },
+  "the-morgan": {
+    "adapter": "auto",
+    "url": "https://www.livethemorgan.com/"
+  },
+  "grove-pointe-downtown": {
+    "adapter": "auto",
+    "url": "https://www.grovepointe.com/"
+  },
+  "example-sightmap-building": {
+    "enabled": false,
+    "adapter": "sightmap",
+    "url": "https://sightmap.com/app/api/v1/ORG_ID/sightmaps/MAP_ID"
+  },
+  "example-custom-json-building": {
+    "enabled": false,
+    "adapter": "json",
+    "url": "https://example.com/api/units.json"
+  }
+}
