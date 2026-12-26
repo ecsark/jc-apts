@@ -254,10 +254,17 @@
           <label for="daycare-filter" class="block text-xs font-semibold text-slate-600 mb-1.5">Nearby Daycare Center</label>
           <select id="daycare-filter" onchange="applyFilters()" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition-all">
             <option value="All">All Daycare Centers</option>
+            <option value="The Brunswick School">The Brunswick School (Warren St)</option>
+            <option value="Learning Ladders">Learning Ladders</option>
+            <option value="Key Element Learning">Key Element Learning</option>
+            <option value="Early Beginnings Day School">Early Beginnings Day School</option>
+            <option value="Smart Start Academy">Smart Start Academy</option>
             <option value="The Goddard School">The Goddard School</option>
             <option value="Lightbridge Academy">Lightbridge Academy</option>
             <option value="Primrose School">Primrose School</option>
             <option value="Bright Horizons">Bright Horizons</option>
+            <option value="The Learning Experience">The Learning Experience (Hoboken)</option>
+            <option value="Tessa International School">Tessa International School (Hoboken)</option>
           </select>
         </div>
 
@@ -265,15 +272,15 @@
         <div class="lg:col-span-3">
           <div class="flex items-center justify-between mb-1.5">
             <label for="rent-slider" class="text-xs font-semibold text-slate-600">Max Monthly Rent</label>
-            <span id="rent-slider-val" class="text-xs font-bold text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded-md">$7,000</span>
+            <span id="rent-slider-val" class="text-xs font-bold text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded-md">Any</span>
           </div>
           <input
             id="rent-slider"
             type="range"
-            min="4200"
-            max="7500"
+            min="3500"
+            max="8000"
             step="100"
-            value="7000"
+            value="8000"
             oninput="updateRentSliderLabel(); applyFilters();"
             class="w-full rent-slider"
           />
@@ -474,6 +481,8 @@
                 <option value="Newport">Newport</option>
                 <option value="Paulus Hook">Paulus Hook</option>
                 <option value="Grove Street / Historic Downtown">Grove Street / Historic Downtown</option>
+                <option value="Grand St / 99 Ranch">Grand St / 99 Ranch</option>
+                <option value="Hoboken">Hoboken</option>
               </select>
             </div>
           </div>
@@ -481,14 +490,25 @@
             <label class="block text-xs font-semibold text-slate-700 mb-1">Street Address</label>
             <input id="form-new-address" type="text" placeholder="e.g., 99 Hudson St, Jersey City" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
           </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Exterior Photo URL (optional)</label>
+            <input id="form-new-image" type="url" placeholder="https://... (direct link to exterior photo)" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
           <div class="grid grid-cols-2 gap-3">
             <div>
               <label class="block text-xs font-semibold text-slate-700 mb-1">Nearest Daycare</label>
               <select id="form-new-daycare" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                <option value="The Brunswick School">The Brunswick School (Warren St)</option>
+                <option value="Learning Ladders">Learning Ladders</option>
+                <option value="Key Element Learning">Key Element Learning</option>
+                <option value="Early Beginnings Day School">Early Beginnings Day School</option>
+                <option value="Smart Start Academy">Smart Start Academy</option>
                 <option value="The Goddard School">The Goddard School</option>
                 <option value="Lightbridge Academy">Lightbridge Academy</option>
                 <option value="Primrose School">Primrose School</option>
                 <option value="Bright Horizons">Bright Horizons</option>
+                <option value="The Learning Experience">The Learning Experience (Hoboken)</option>
+                <option value="Tessa International School">Tessa International School (Hoboken)</option>
               </select>
             </div>
             <div>
@@ -615,7 +635,9 @@
       'Waterfront / Exchange Place',
       'Newport',
       'Paulus Hook',
-      'Grove Street / Historic Downtown'
+      'Grove Street / Historic Downtown',
+      'Grand St / 99 Ranch',
+      'Hoboken'
     ];
 
     const STATUS_OPTIONS = [
@@ -628,294 +650,1798 @@
 
     const DEFAULT_BUILDINGS = [
       {
-        id: 'waterside-square-north',
-        name: 'Waterside Square North',
-        address: '45 River Dr S, Jersey City, NJ',
-        lat: 40.7282,
-        lng: -74.0335,
-        neighborhood: 'Newport',
-        rentMin: 4650,
-        rentMax: 5250,
-        concession: '1 mo free on 13-mo lease',
-        hasConcession: true,
-        sizeMinM2: 96,
-        sizeMaxM2: 112,
-        sizeMinSqft: 1030,
-        sizeMaxSqft: 1205,
-        daycares: [
-          { name: 'Bright Horizons', address: 'Newport Center', walkMin: 3, distM: 240 },
-          { name: 'Lightbridge Academy', address: 'River Dr S', walkMin: 5, distM: 400 }
-        ],
-        status: 'Favorite',
-        lastChecked: '2026-12-25',
-        notes: 'Direct Hudson River promenade access in Newport with easy stroller walk to Bright Horizons.',
-        officialUrl: 'https://www.newportrentals.com/apartments-jersey-city-for-rent/waterside-square-north/',
-        officialLabel: 'Official Floor Plans',
-        floorPlans: [
-          { unit: '2BR/2BA River View A', price: 4650, sizeM2: 96, sizeSqft: 1030, moveIn: '2027-03-01', note: 'Net effective w/ 1 mo free.' },
-          { unit: '2BR/2BA Corner B', price: 5250, sizeM2: 112, sizeSqft: 1205, moveIn: '2027-03-05', note: 'Split bedrooms, ideal for nursery.' }
-        ]
+            "id": "waterside-square-north",
+            "name": "Waterside Square North",
+            "address": "45 River Dr S, Jersey City, NJ",
+            "lat": 40.7282,
+            "lng": -74.0335,
+            "neighborhood": "Newport",
+            "rentMin": 4650,
+            "rentMax": 5250,
+            "concession": "1 mo free on 13-mo lease",
+            "hasConcession": true,
+            "sizeMinM2": 96,
+            "sizeMaxM2": 112,
+            "sizeMinSqft": 1030,
+            "sizeMaxSqft": 1205,
+            "daycares": [
+                  {
+                        "name": "Bright Horizons",
+                        "address": "Newport Center",
+                        "walkMin": 3,
+                        "distM": 240
+                  },
+                  {
+                        "name": "Lightbridge Academy",
+                        "address": "River Dr S",
+                        "walkMin": 5,
+                        "distM": 400
+                  },
+                  {
+                        "name": "The Brunswick School",
+                        "address": "474 Warren St (VYV Campus)",
+                        "walkMin": 9,
+                        "distM": 690
+                  }
+            ],
+            "status": "Favorite",
+            "lastChecked": "2026-12-25",
+            "notes": "Direct Hudson River promenade access in Newport with easy stroller walk to Bright Horizons.",
+            "officialUrl": "https://www.newportrentals.com/apartments-jersey-city-for-rent/waterside-square-north/",
+            "officialLabel": "Official Floor Plans",
+            "floorPlans": [
+                  {
+                        "unit": "2BR/2BA River View A",
+                        "price": 4650,
+                        "sizeM2": 96,
+                        "sizeSqft": 1030,
+                        "moveIn": "2027-03-01",
+                        "note": "Net effective w/ 1 mo free."
+                  },
+                  {
+                        "unit": "2BR/2BA Corner B",
+                        "price": 5250,
+                        "sizeM2": 112,
+                        "sizeSqft": 1205,
+                        "moveIn": "2027-03-05",
+                        "note": "Split bedrooms, ideal for nursery."
+                  }
+            ],
+            "imageUrl": "https://commons.wikimedia.org/wiki/Special:FilePath/2014_Jersey_City_skyline_5_Pavonia_Newport.jpg?width=800"
       },
       {
-        id: 'newport-riverside-aquablu',
-        name: 'Riverside / Aquablu / Beach / Laguna',
-        address: 'Newport Pkwy & Washington Blvd, Jersey City, NJ',
-        lat: 40.72775,
-        lng: -74.03533,
-        neighborhood: 'Newport',
-        rentMin: 4720,
-        rentMax: 5490,
-        concession: '0.5 mo free (select 2BR)',
-        hasConcession: true,
-        sizeMinM2: 98,
-        sizeMaxM2: 118,
-        sizeMinSqft: 1055,
-        sizeMaxSqft: 1270,
-        daycares: [
-          { name: 'Bright Horizons', address: 'Newport Center', walkMin: 4, distM: 320 }
-        ],
-        status: 'Tracking',
-        lastChecked: '2026-12-25',
-        notes: 'Newport Rentals collection featuring family-friendly plazas, playgrounds, and quick PATH access.',
-        officialUrl: 'https://www.newportrentals.com/apartments-jersey-city-for-rent/',
-        officialLabel: 'Newport Rentals Plans',
-        floorPlans: [
-          { unit: '2BR/2BA Aquablu Tier 03', price: 4980, sizeM2: 104, sizeSqft: 1120, moveIn: '2027-03-01', note: 'Floor-to-ceiling glass, W/D in unit.' },
-          { unit: '2BR/2BA Laguna Plan L2', price: 5490, sizeM2: 118, sizeSqft: 1270, moveIn: '2027-03-01', note: 'Spacious waterfront exposure.' }
-        ]
+            "id": "newport-riverside-aquablu",
+            "name": "Riverside / Aquablu / Beach / Laguna",
+            "address": "Newport Pkwy & Washington Blvd, Jersey City, NJ",
+            "lat": 40.72775,
+            "lng": -74.03533,
+            "neighborhood": "Newport",
+            "rentMin": 4720,
+            "rentMax": 5490,
+            "concession": "0.5 mo free (select 2BR)",
+            "hasConcession": true,
+            "sizeMinM2": 98,
+            "sizeMaxM2": 118,
+            "sizeMinSqft": 1055,
+            "sizeMaxSqft": 1270,
+            "daycares": [
+                  {
+                        "name": "Bright Horizons",
+                        "address": "Newport Center",
+                        "walkMin": 4,
+                        "distM": 320
+                  },
+                  {
+                        "name": "The Brunswick School",
+                        "address": "474 Warren St (VYV Campus)",
+                        "walkMin": 6,
+                        "distM": 520
+                  }
+            ],
+            "status": "Tracking",
+            "lastChecked": "2026-12-25",
+            "notes": "Newport Rentals collection featuring family-friendly plazas, playgrounds, and quick PATH access.",
+            "officialUrl": "https://www.newportrentals.com/apartments-jersey-city-for-rent/",
+            "officialLabel": "Newport Rentals Plans",
+            "floorPlans": [
+                  {
+                        "unit": "2BR/2BA Aquablu Tier 03",
+                        "price": 4980,
+                        "sizeM2": 104,
+                        "sizeSqft": 1120,
+                        "moveIn": "2027-03-01",
+                        "note": "Floor-to-ceiling glass, W/D in unit."
+                  },
+                  {
+                        "unit": "2BR/2BA Laguna Plan L2",
+                        "price": 5490,
+                        "sizeM2": 118,
+                        "sizeSqft": 1270,
+                        "moveIn": "2027-03-01",
+                        "note": "Spacious waterfront exposure."
+                  }
+            ],
+            "imageUrl": "https://commons.wikimedia.org/wiki/Special:FilePath/2014_Jersey_City_skyline_5_Pavonia_Newport.jpg?width=800"
       },
       {
-        id: 'the-one-jc',
-        name: 'The One Jersey City',
-        address: '110 1st St, Jersey City, NJ',
-        lat: 40.72129,
-        lng: -74.03761,
-        neighborhood: 'Grove Street / Historic Downtown',
-        rentMin: 4950,
-        rentMax: 5600,
-        concession: 'None listed',
-        hasConcession: false,
-        sizeMinM2: 95,
-        sizeMaxM2: 110,
-        sizeMinSqft: 1022,
-        sizeMaxSqft: 1185,
-        daycares: [
-          { name: 'The Goddard School', address: 'Powerhouse Arts District', walkMin: 3, distM: 220 },
-          { name: 'Primrose School', address: 'Downtown JC', walkMin: 5, distM: 390 }
-        ],
-        status: 'Tour Scheduled',
-        lastChecked: '2026-12-24',
-        notes: 'Powerhouse Arts District location bridging Grove St PATH and the Waterfront.',
-        officialUrl: 'https://theonenj.com/',
-        officialLabel: 'Official Website',
-        floorPlans: [
-          { unit: '2BR/2BA Plan 2A', price: 4950, sizeM2: 95, sizeSqft: 1022, moveIn: '2027-03-01', note: 'Open kitchen, quiet inner exposure.' },
-          { unit: '2BR/2BA Corner 2D', price: 5600, sizeM2: 110, sizeSqft: 1185, moveIn: '2027-03-05', note: 'Large living/dining area.' }
-        ]
+            "id": "the-one-jc",
+            "name": "The One Jersey City",
+            "address": "110 1st St, Jersey City, NJ",
+            "lat": 40.72129,
+            "lng": -74.03761,
+            "neighborhood": "Grove Street / Historic Downtown",
+            "rentMin": 4950,
+            "rentMax": 5600,
+            "concession": "None listed",
+            "hasConcession": false,
+            "sizeMinM2": 95,
+            "sizeMaxM2": 110,
+            "sizeMinSqft": 1022,
+            "sizeMaxSqft": 1185,
+            "daycares": [
+                  {
+                        "name": "The Goddard School",
+                        "address": "Powerhouse Arts District",
+                        "walkMin": 3,
+                        "distM": 220
+                  },
+                  {
+                        "name": "Learning Ladders",
+                        "address": "160 Morgan St",
+                        "walkMin": 4,
+                        "distM": 330
+                  },
+                  {
+                        "name": "Primrose School",
+                        "address": "Downtown JC",
+                        "walkMin": 5,
+                        "distM": 390
+                  },
+                  {
+                        "name": "The Brunswick School",
+                        "address": "474 Warren St (VYV Campus)",
+                        "walkMin": 6,
+                        "distM": 440
+                  },
+                  {
+                        "name": "Key Element Learning",
+                        "address": "338 Grove St",
+                        "walkMin": 6,
+                        "distM": 510
+                  },
+                  {
+                        "name": "Early Beginnings Day School",
+                        "address": "338 Grove St",
+                        "walkMin": 6,
+                        "distM": 510
+                  }
+            ],
+            "status": "Tour Scheduled",
+            "lastChecked": "2026-12-24",
+            "notes": "Powerhouse Arts District location bridging Grove St PATH and the Waterfront.",
+            "officialUrl": "https://theonenj.com/",
+            "officialLabel": "Official Website",
+            "floorPlans": [
+                  {
+                        "unit": "2BR/2BA Plan 2A",
+                        "price": 4950,
+                        "sizeM2": 95,
+                        "sizeSqft": 1022,
+                        "moveIn": "2027-03-01",
+                        "note": "Open kitchen, quiet inner exposure."
+                  },
+                  {
+                        "unit": "2BR/2BA Corner 2D",
+                        "price": 5600,
+                        "sizeM2": 110,
+                        "sizeSqft": 1185,
+                        "moveIn": "2027-03-05",
+                        "note": "Large living/dining area."
+                  }
+            ]
       },
       {
-        id: 'liberty-towers',
-        name: 'Liberty Towers',
-        address: '33 Hudson St, Jersey City, NJ',
-        lat: 40.71312,
-        lng: -74.03618,
-        neighborhood: 'Paulus Hook',
-        rentMin: 5200,
-        rentMax: 5850,
-        concession: 'None listed',
-        hasConcession: false,
-        sizeMinM2: 100,
-        sizeMaxM2: 115,
-        sizeMinSqft: 1070,
-        sizeMaxSqft: 1245,
-        daycares: [
-          { name: 'The Goddard School', address: 'Paulus Hook / Hudson St', walkMin: 2, distM: 140 },
-          { name: 'Bright Horizons', address: 'Exchange Place', walkMin: 4, distM: 310 }
-        ],
-        status: 'Favorite',
-        lastChecked: '2026-12-25',
-        notes: 'Prime Paulus Hook & Exchange Place location right by Light Rail, PATH, and ferry.',
-        officialUrl: 'https://verisresidential.com/jersey-city-nj-apartments/liberty-towers/',
-        officialLabel: 'Veris Floor Plans',
-        floorPlans: [
-          { unit: '2BR/2BA Line A (High Floor)', price: 5450, sizeM2: 104, sizeSqft: 1120, moveIn: '2027-03-01', note: 'Hudson River glimpse, W/D in unit.' },
-          { unit: '2BR/2BA Corner B', price: 5850, sizeM2: 115, sizeSqft: 1245, moveIn: '2027-03-05', note: 'Wrap-around windows, huge island.' }
-        ]
+            "id": "liberty-towers",
+            "name": "Liberty Towers",
+            "address": "33 Hudson St, Jersey City, NJ",
+            "lat": 40.71312,
+            "lng": -74.03618,
+            "neighborhood": "Paulus Hook",
+            "rentMin": 5200,
+            "rentMax": 5850,
+            "concession": "None listed",
+            "hasConcession": false,
+            "sizeMinM2": 100,
+            "sizeMaxM2": 115,
+            "sizeMinSqft": 1070,
+            "sizeMaxSqft": 1245,
+            "daycares": [
+                  {
+                        "name": "Learning Ladders",
+                        "address": "33-35 Hudson St",
+                        "walkMin": 1,
+                        "distM": 0
+                  },
+                  {
+                        "name": "The Goddard School",
+                        "address": "Paulus Hook / Hudson St",
+                        "walkMin": 2,
+                        "distM": 140
+                  },
+                  {
+                        "name": "Bright Horizons",
+                        "address": "Exchange Place",
+                        "walkMin": 4,
+                        "distM": 310
+                  }
+            ],
+            "status": "Favorite",
+            "lastChecked": "2026-12-25",
+            "notes": "Prime Paulus Hook & Exchange Place location right by Light Rail, PATH, and ferry.",
+            "officialUrl": "https://verisresidential.com/jersey-city-nj-apartments/liberty-towers/",
+            "officialLabel": "Veris Floor Plans",
+            "floorPlans": [
+                  {
+                        "unit": "2BR/2BA Line A (High Floor)",
+                        "price": 5450,
+                        "sizeM2": 104,
+                        "sizeSqft": 1120,
+                        "moveIn": "2027-03-01",
+                        "note": "Hudson River glimpse, W/D in unit."
+                  },
+                  {
+                        "unit": "2BR/2BA Corner B",
+                        "price": 5850,
+                        "sizeM2": 115,
+                        "sizeSqft": 1245,
+                        "moveIn": "2027-03-05",
+                        "note": "Wrap-around windows, huge island."
+                  }
+            ],
+            "imageUrl": "https://commons.wikimedia.org/wiki/Special:FilePath/Liberty_Towers_Jersey_City_from_Battery_Park_City.jpg?width=800"
       },
       {
-        id: 'haus25',
-        name: 'Haus25',
-        address: '25 Christopher Columbus Dr, Jersey City, NJ',
-        lat: 40.71768,
-        lng: -74.03848,
-        neighborhood: 'Waterfront / Exchange Place',
-        rentMin: 5300,
-        rentMax: 5950,
-        concession: '1 mo free on select units',
-        hasConcession: true,
-        sizeMinM2: 93,
-        sizeMaxM2: 116,
-        sizeMinSqft: 1003,
-        sizeMaxSqft: 1245,
-        daycares: [
-          { name: 'Lightbridge Academy', address: 'Downtown JC', walkMin: 4, distM: 310 },
-          { name: 'The Goddard School', address: 'Paulus Hook', walkMin: 5, distM: 400 }
-        ],
-        status: 'Tracking',
-        lastChecked: '2026-12-24',
-        notes: 'Modern Veris Residential tower with a massive kids playroom, terrace, and pool.',
-        officialUrl: 'https://verisresidential.com/the-waterfront-jersey-city-nj-apartments/',
-        officialLabel: 'Veris Waterfront',
-        floorPlans: [
-          { unit: '2BR/2BA Tier 04', price: 5300, sizeM2: 93, sizeSqft: 1003, moveIn: '2027-03-01', note: 'Smart home controls, tall ceilings.' },
-          { unit: '2BR/2BA Tier 09 Corner', price: 5950, sizeM2: 116, sizeSqft: 1245, moveIn: '2027-03-01', note: 'Open skyline views.' }
-        ]
+            "id": "haus25",
+            "name": "Haus25",
+            "address": "25 Christopher Columbus Dr, Jersey City, NJ",
+            "lat": 40.71768,
+            "lng": -74.03848,
+            "neighborhood": "Waterfront / Exchange Place",
+            "rentMin": 5300,
+            "rentMax": 5950,
+            "concession": "1 mo free on select units",
+            "hasConcession": true,
+            "sizeMinM2": 93,
+            "sizeMaxM2": 116,
+            "sizeMinSqft": 1003,
+            "sizeMaxSqft": 1245,
+            "daycares": [
+                  {
+                        "name": "Lightbridge Academy",
+                        "address": "Downtown JC",
+                        "walkMin": 4,
+                        "distM": 310
+                  },
+                  {
+                        "name": "The Goddard School",
+                        "address": "Paulus Hook",
+                        "walkMin": 5,
+                        "distM": 400
+                  },
+                  {
+                        "name": "Learning Ladders",
+                        "address": "160 Morgan St",
+                        "walkMin": 5,
+                        "distM": 370
+                  },
+                  {
+                        "name": "Early Beginnings Day School",
+                        "address": "109 Christopher Columbus Dr",
+                        "walkMin": 5,
+                        "distM": 400
+                  },
+                  {
+                        "name": "Key Element Learning",
+                        "address": "338 Grove St",
+                        "walkMin": 7,
+                        "distM": 550
+                  },
+                  {
+                        "name": "The Brunswick School",
+                        "address": "474 Warren St (VYV Campus)",
+                        "walkMin": 12,
+                        "distM": 950
+                  }
+            ],
+            "status": "Tracking",
+            "lastChecked": "2026-12-24",
+            "notes": "Modern Veris Residential tower with a massive kids playroom, terrace, and pool.",
+            "officialUrl": "https://verisresidential.com/the-waterfront-jersey-city-nj-apartments/",
+            "officialLabel": "Veris Waterfront",
+            "floorPlans": [
+                  {
+                        "unit": "2BR/2BA Tier 04",
+                        "price": 5300,
+                        "sizeM2": 93,
+                        "sizeSqft": 1003,
+                        "moveIn": "2027-03-01",
+                        "note": "Smart home controls, tall ceilings."
+                  },
+                  {
+                        "unit": "2BR/2BA Tier 09 Corner",
+                        "price": 5950,
+                        "sizeM2": 116,
+                        "sizeSqft": 1245,
+                        "moveIn": "2027-03-01",
+                        "note": "Open skyline views."
+                  }
+            ],
+            "imageUrl": "https://commons.wikimedia.org/wiki/Special:FilePath/Haus25%2C_Jersey_City.jpg?width=800"
       },
       {
-        id: 'sable',
-        name: 'Sable',
-        address: '75 Park Ln S / Waterfront, Jersey City, NJ',
-        lat: 40.72017,
-        lng: -74.03431,
-        neighborhood: 'Waterfront / Exchange Place',
-        rentMin: 5150,
-        rentMax: 5750,
-        concession: '1 mo free',
-        hasConcession: true,
-        sizeMinM2: 97,
-        sizeMaxM2: 114,
-        sizeMinSqft: 1045,
-        sizeMaxSqft: 1225,
-        daycares: [
-          { name: 'Bright Horizons', address: 'Exchange Place', walkMin: 3, distM: 230 }
-        ],
-        status: 'Tracking',
-        lastChecked: '2026-12-25',
-        notes: 'Veris Residential waterfront community with sleek finishes and quick access to PATH.',
-        officialUrl: 'https://verisresidential.com/the-waterfront-jersey-city-nj-apartments/',
-        officialLabel: 'Veris Waterfront',
-        floorPlans: [
-          { unit: '2BR/2BA Plan S2', price: 5150, sizeM2: 97, sizeSqft: 1045, moveIn: '2027-03-01', note: 'Net effective w/ 1 mo free.' }
-        ]
+            "id": "sable",
+            "name": "Sable",
+            "address": "75 Park Ln S / Waterfront, Jersey City, NJ",
+            "lat": 40.72017,
+            "lng": -74.03431,
+            "neighborhood": "Waterfront / Exchange Place",
+            "rentMin": 5150,
+            "rentMax": 5750,
+            "concession": "1 mo free",
+            "hasConcession": true,
+            "sizeMinM2": 97,
+            "sizeMaxM2": 114,
+            "sizeMinSqft": 1045,
+            "sizeMaxSqft": 1225,
+            "daycares": [
+                  {
+                        "name": "Bright Horizons",
+                        "address": "Exchange Place",
+                        "walkMin": 3,
+                        "distM": 230
+                  },
+                  {
+                        "name": "Learning Ladders",
+                        "address": "160 Morgan St",
+                        "walkMin": 8,
+                        "distM": 630
+                  },
+                  {
+                        "name": "The Brunswick School",
+                        "address": "474 Warren St (VYV Campus)",
+                        "walkMin": 9,
+                        "distM": 700
+                  },
+                  {
+                        "name": "Key Element Learning",
+                        "address": "338 Grove St",
+                        "walkMin": 10,
+                        "distM": 840
+                  },
+                  {
+                        "name": "Early Beginnings Day School",
+                        "address": "338 Grove St",
+                        "walkMin": 10,
+                        "distM": 840
+                  }
+            ],
+            "status": "Tracking",
+            "lastChecked": "2026-12-25",
+            "notes": "Veris Residential waterfront community with sleek finishes and quick access to PATH (formerly Jersey City Urby, 200 Greene St).",
+            "officialUrl": "https://verisresidential.com/the-waterfront-jersey-city-nj-apartments/",
+            "officialLabel": "Veris Waterfront",
+            "floorPlans": [
+                  {
+                        "unit": "2BR/2BA Plan S2",
+                        "price": 5150,
+                        "sizeM2": 97,
+                        "sizeSqft": 1045,
+                        "moveIn": "2027-03-01",
+                        "note": "Net effective w/ 1 mo free."
+                  }
+            ],
+            "imageUrl": "https://commons.wikimedia.org/wiki/Special:FilePath/Jersey_City_Urby_Entrance_.jpg?width=800"
       },
       {
-        id: 'paulus-hook-collection',
-        name: 'Paulus Hook Collection (Veris)',
-        address: 'Washington St & Warren St, Jersey City, NJ',
-        lat: 40.7135,
-        lng: -74.0406,
-        neighborhood: 'Paulus Hook',
-        rentMin: 4890,
-        rentMax: 5650,
-        concession: '1.5 mo free (select leases)',
-        hasConcession: true,
-        sizeMinM2: 94,
-        sizeMaxM2: 115,
-        sizeMinSqft: 1012,
-        sizeMaxSqft: 1240,
-        daycares: [
-          { name: 'The Goddard School', address: 'Paulus Hook', walkMin: 2, distM: 160 },
-          { name: 'Primrose School', address: 'Waterfront South', walkMin: 4, distM: 320 }
-        ],
-        status: 'Tracking',
-        lastChecked: '2026-12-24',
-        notes: 'Quiet, tree-lined Paulus Hook streets with top elementary & daycare access.',
-        officialUrl: 'https://verisresidential.com/paulus-hook-jersey-city-nj-apartments/',
-        officialLabel: 'Paulus Hook Plans',
-        floorPlans: [
-          { unit: '2BR/2BA Classic PH', price: 4890, sizeM2: 94, sizeSqft: 1012, moveIn: '2027-03-01', note: 'Steps from waterfront walkway.' },
-          { unit: '2BR/2BA Marina View', price: 5650, sizeM2: 115, sizeSqft: 1240, moveIn: '2027-03-05', note: 'Updated kitchen, generous closets.' }
-        ]
+            "id": "paulus-hook-collection",
+            "name": "Paulus Hook Collection (Veris)",
+            "address": "Washington St & Warren St, Jersey City, NJ",
+            "lat": 40.7135,
+            "lng": -74.0406,
+            "neighborhood": "Paulus Hook",
+            "rentMin": 4890,
+            "rentMax": 5650,
+            "concession": "1.5 mo free (select leases)",
+            "hasConcession": true,
+            "sizeMinM2": 94,
+            "sizeMaxM2": 115,
+            "sizeMinSqft": 1012,
+            "sizeMaxSqft": 1240,
+            "daycares": [
+                  {
+                        "name": "The Goddard School",
+                        "address": "Paulus Hook",
+                        "walkMin": 2,
+                        "distM": 160
+                  },
+                  {
+                        "name": "Primrose School",
+                        "address": "Waterfront South",
+                        "walkMin": 4,
+                        "distM": 320
+                  },
+                  {
+                        "name": "Learning Ladders",
+                        "address": "33-35 Hudson St",
+                        "walkMin": 6,
+                        "distM": 470
+                  },
+                  {
+                        "name": "Early Beginnings Day School",
+                        "address": "109 Christopher Columbus Dr",
+                        "walkMin": 9,
+                        "distM": 730
+                  }
+            ],
+            "status": "Tracking",
+            "lastChecked": "2026-12-24",
+            "notes": "Quiet, tree-lined Paulus Hook streets with top elementary & daycare access.",
+            "officialUrl": "https://verisresidential.com/paulus-hook-jersey-city-nj-apartments/",
+            "officialLabel": "Paulus Hook Plans",
+            "floorPlans": [
+                  {
+                        "unit": "2BR/2BA Classic PH",
+                        "price": 4890,
+                        "sizeM2": 94,
+                        "sizeSqft": 1012,
+                        "moveIn": "2027-03-01",
+                        "note": "Steps from waterfront walkway."
+                  },
+                  {
+                        "unit": "2BR/2BA Marina View",
+                        "price": 5650,
+                        "sizeM2": 115,
+                        "sizeSqft": 1240,
+                        "moveIn": "2027-03-05",
+                        "note": "Updated kitchen, generous closets."
+                  }
+            ],
+            "imageUrl": "https://commons.wikimedia.org/wiki/Special:FilePath/Paulus_Hook_Pier_Jersey_City_September_2020_HDR.jpg?width=800"
       },
       {
-        id: 'liberty-harbor',
-        name: 'Liberty Harbor',
-        address: '30 Regent St / 18 Park View Ave, Jersey City, NJ',
-        lat: 40.71539,
-        lng: -74.04808,
-        neighborhood: 'Grove Street / Historic Downtown',
-        rentMin: 4550,
-        rentMax: 4990,
-        concession: '$1,500 move-in credit',
-        hasConcession: true,
-        sizeMinM2: 88,
-        sizeMaxM2: 106,
-        sizeMinSqft: 947,
-        sizeMaxSqft: 1140,
-        daycares: [
-          { name: 'Primrose School', address: 'Liberty Harbor', walkMin: 2, distM: 150 },
-          { name: 'Lightbridge Academy', address: 'Marin Blvd', walkMin: 4, distM: 310 }
-        ],
-        status: 'Tracking',
-        lastChecked: '2026-12-25',
-        notes: 'Neighborhood feel next to parks and Light Rail, slightly calmer and better value per sq ft.',
-        officialUrl: 'https://www.libertyharbor.com/availability/',
-        officialLabel: 'Official Availability',
-        floorPlans: [
-          { unit: '2BR/2BA Parkside', price: 4550, sizeM2: 88, sizeSqft: 947, moveIn: '2027-03-01', note: '$1,500 credit on March move-in.' },
-          { unit: '2BR/2BA Regent Corner', price: 4990, sizeM2: 106, sizeSqft: 1140, moveIn: '2027-03-01', note: 'Bright south exposure.' }
-        ]
+            "id": "liberty-harbor",
+            "name": "Liberty Harbor",
+            "address": "30 Regent St / 18 Park View Ave, Jersey City, NJ",
+            "lat": 40.71539,
+            "lng": -74.04808,
+            "neighborhood": "Grove Street / Historic Downtown",
+            "rentMin": 4550,
+            "rentMax": 4990,
+            "concession": "$1,500 move-in credit",
+            "hasConcession": true,
+            "sizeMinM2": 88,
+            "sizeMaxM2": 106,
+            "sizeMinSqft": 947,
+            "sizeMaxSqft": 1140,
+            "daycares": [
+                  {
+                        "name": "Primrose School",
+                        "address": "Liberty Harbor",
+                        "walkMin": 2,
+                        "distM": 150
+                  },
+                  {
+                        "name": "Lightbridge Academy",
+                        "address": "Marin Blvd",
+                        "walkMin": 4,
+                        "distM": 310
+                  },
+                  {
+                        "name": "Early Beginnings Day School",
+                        "address": "109 Christopher Columbus Dr",
+                        "walkMin": 10,
+                        "distM": 770
+                  }
+            ],
+            "status": "Tracking",
+            "lastChecked": "2026-12-25",
+            "notes": "Neighborhood feel next to parks and Light Rail, slightly calmer and better value per sq ft (~9 min / 690 m walk to 99 Ranch Market).",
+            "officialUrl": "https://www.libertyharbor.com/availability/",
+            "officialLabel": "Official Availability",
+            "floorPlans": [
+                  {
+                        "unit": "2BR/2BA Parkside",
+                        "price": 4550,
+                        "sizeM2": 88,
+                        "sizeSqft": 947,
+                        "moveIn": "2027-03-01",
+                        "note": "$1,500 credit on March move-in."
+                  },
+                  {
+                        "unit": "2BR/2BA Regent Corner",
+                        "price": 4990,
+                        "sizeM2": 106,
+                        "sizeSqft": 1140,
+                        "moveIn": "2027-03-01",
+                        "note": "Bright south exposure."
+                  }
+            ],
+            "imageUrl": "https://commons.wikimedia.org/wiki/Special:FilePath/Liberty_Harbor%2C_Jersey_City%2C_New_Jersey%2C_US.jpg?width=800"
       },
       {
-        id: 'the-morgan',
-        name: 'The Morgan at Provost Square',
-        address: '160 Morgan St, Jersey City, NJ',
-        lat: 40.72002,
-        lng: -74.04024,
-        neighborhood: 'Grove Street / Historic Downtown',
-        rentMin: 5420,
-        rentMax: 6050,
-        concession: 'None listed',
-        hasConcession: false,
-        sizeMinM2: 100,
-        sizeMaxM2: 112,
-        sizeMinSqft: 1077,
-        sizeMaxSqft: 1207,
-        daycares: [
-          { name: 'The Goddard School', address: 'Morgan St', walkMin: 1, distM: 60 }
-        ],
-        status: 'Tracking',
-        lastChecked: '2026-12-24',
-        notes: 'Short walk to Grove St PATH and Newport waterfront; cobblestone courtyard plaza.',
-        officialUrl: 'https://theonenj.com/',
-        officialLabel: 'Area Floor Plans',
-        floorPlans: [
-          { unit: '2BR/2BA Residence 1104', price: 5420, sizeM2: 100, sizeSqft: 1077, moveIn: '2027-03-01', note: 'Quiet courtyard view.' }
-        ]
+            "id": "the-morgan",
+            "name": "The Morgan at Provost Square",
+            "address": "160 Morgan St, Jersey City, NJ",
+            "lat": 40.72002,
+            "lng": -74.04024,
+            "neighborhood": "Grove Street / Historic Downtown",
+            "rentMin": 5420,
+            "rentMax": 6050,
+            "concession": "None listed",
+            "hasConcession": false,
+            "sizeMinM2": 100,
+            "sizeMaxM2": 112,
+            "sizeMinSqft": 1077,
+            "sizeMaxSqft": 1207,
+            "daycares": [
+                  {
+                        "name": "The Goddard School",
+                        "address": "Morgan St",
+                        "walkMin": 1,
+                        "distM": 60
+                  },
+                  {
+                        "name": "Learning Ladders",
+                        "address": "160 Morgan St",
+                        "walkMin": 1,
+                        "distM": 0
+                  },
+                  {
+                        "name": "Key Element Learning",
+                        "address": "338 Grove St",
+                        "walkMin": 3,
+                        "distM": 220
+                  },
+                  {
+                        "name": "Early Beginnings Day School",
+                        "address": "338 Grove St",
+                        "walkMin": 3,
+                        "distM": 220
+                  },
+                  {
+                        "name": "The Brunswick School",
+                        "address": "474 Warren St (VYV Campus)",
+                        "walkMin": 8,
+                        "distM": 670
+                  },
+                  {
+                        "name": "Smart Start Academy",
+                        "address": "532 Jersey Ave",
+                        "walkMin": 10,
+                        "distM": 800
+                  }
+            ],
+            "status": "Tracking",
+            "lastChecked": "2026-12-24",
+            "notes": "Short walk to Grove St PATH and Newport waterfront; cobblestone courtyard plaza.",
+            "officialUrl": "https://www.livethemorgan.com/",
+            "officialLabel": "Official Website",
+            "floorPlans": [
+                  {
+                        "unit": "2BR/2BA Residence 1104",
+                        "price": 5420,
+                        "sizeM2": 100,
+                        "sizeSqft": 1077,
+                        "moveIn": "2027-03-01",
+                        "note": "Quiet courtyard view."
+                  }
+            ]
       },
       {
-        id: 'grove-pointe-downtown',
-        name: 'Grove Street Plaza Residences',
-        address: 'Christopher Columbus Dr & Marin Blvd, Jersey City, NJ',
-        lat: 40.71963,
-        lng: -74.04195,
-        neighborhood: 'Grove Street / Historic Downtown',
-        rentMin: 4680,
-        rentMax: 5220,
-        concession: 'None listed',
-        hasConcession: false,
-        sizeMinM2: 92,
-        sizeMaxM2: 108,
-        sizeMinSqft: 990,
-        sizeMaxSqft: 1162,
-        daycares: [
-          { name: 'Lightbridge Academy', address: 'Marin Blvd', walkMin: 2, distM: 170 },
-          { name: 'Primrose School', address: 'Downtown JC', walkMin: 5, distM: 380 }
-        ],
-        status: 'Tracking',
-        lastChecked: '2026-12-23',
-        notes: 'Steps from Grove St PATH, Newark Ave Pedestrian Plaza, and neighborhood cafés.',
-        officialUrl: 'https://www.libertyharbor.com/availability/',
-        officialLabel: 'Official Availability',
-        floorPlans: [
-          { unit: '2BR/2BA Plaza Layout', price: 4680, sizeM2: 92, sizeSqft: 990, moveIn: '2027-03-01', note: 'Ideal hybrid commute to NYC.' }
-        ]
+            "id": "grove-pointe-downtown",
+            "name": "Grove Street Plaza Residences",
+            "address": "Christopher Columbus Dr & Marin Blvd, Jersey City, NJ",
+            "lat": 40.71963,
+            "lng": -74.04195,
+            "neighborhood": "Grove Street / Historic Downtown",
+            "rentMin": 4680,
+            "rentMax": 5220,
+            "concession": "None listed",
+            "hasConcession": false,
+            "sizeMinM2": 92,
+            "sizeMaxM2": 108,
+            "sizeMinSqft": 990,
+            "sizeMaxSqft": 1162,
+            "daycares": [
+                  {
+                        "name": "Key Element Learning",
+                        "address": "338 Grove St",
+                        "walkMin": 1,
+                        "distM": 110
+                  },
+                  {
+                        "name": "Early Beginnings Day School",
+                        "address": "338 Grove St",
+                        "walkMin": 1,
+                        "distM": 110
+                  },
+                  {
+                        "name": "Lightbridge Academy",
+                        "address": "Marin Blvd",
+                        "walkMin": 2,
+                        "distM": 170
+                  },
+                  {
+                        "name": "Learning Ladders",
+                        "address": "160 Morgan St",
+                        "walkMin": 2,
+                        "distM": 190
+                  },
+                  {
+                        "name": "Primrose School",
+                        "address": "Downtown JC",
+                        "walkMin": 5,
+                        "distM": 380
+                  },
+                  {
+                        "name": "Smart Start Academy",
+                        "address": "532 Jersey Ave",
+                        "walkMin": 9,
+                        "distM": 750
+                  },
+                  {
+                        "name": "The Brunswick School",
+                        "address": "474 Warren St (VYV Campus)",
+                        "walkMin": 10,
+                        "distM": 800
+                  }
+            ],
+            "status": "Tracking",
+            "lastChecked": "2026-12-23",
+            "notes": "Steps from Grove St PATH, Newark Ave Pedestrian Plaza, and neighborhood cafés (~14 min / 1150 m walk to 99 Ranch Market).",
+            "officialUrl": "https://www.grovepointe.com/",
+            "officialLabel": "Official Website",
+            "floorPlans": [
+                  {
+                        "unit": "2BR/2BA Plaza Layout",
+                        "price": 4680,
+                        "sizeM2": 92,
+                        "sizeSqft": 990,
+                        "moveIn": "2027-03-01",
+                        "note": "Ideal hybrid commute to NYC."
+                  }
+            ],
+            "imageUrl": "https://commons.wikimedia.org/wiki/Special:FilePath/Grove_Pointe_-_Front.jpg?width=800"
+      },
+      {
+            "id": "55-hudson",
+            "name": "55 Hudson",
+            "address": "55 Hudson St, Jersey City, NJ",
+            "lat": 40.713,
+            "lng": -74.033,
+            "neighborhood": "Paulus Hook",
+            "rentMin": 6425,
+            "rentMax": 7485,
+            "concession": "Check grand opening specials",
+            "hasConcession": false,
+            "sizeMinM2": 103,
+            "sizeMaxM2": 110,
+            "sizeMinSqft": 1110,
+            "sizeMaxSqft": 1189,
+            "daycares": [
+                  {
+                        "name": "The Goddard School",
+                        "address": "Paulus Hook / Hudson St",
+                        "walkMin": 3,
+                        "distM": 240
+                  },
+                  {
+                        "name": "Bright Horizons",
+                        "address": "Exchange Place",
+                        "walkMin": 4,
+                        "distM": 320
+                  },
+                  {
+                        "name": "Learning Ladders",
+                        "address": "33-35 Hudson St",
+                        "walkMin": 4,
+                        "distM": 340
+                  }
+            ],
+            "status": "Tracking",
+            "lastChecked": "2026-12-25",
+            "notes": "Brand-new 58-story Tishman Speyer / Greystar waterfront tower in Paulus Hook with indoor courts, rooftop deck, and public plaza.",
+            "imageUrl": "https://commons.wikimedia.org/wiki/Special:FilePath/55_Hudson_Street_Jersey_City_001.jpg?width=800",
+            "officialUrl": "https://www.greystar.com/",
+            "officialLabel": "Greystar Listing",
+            "floorPlans": [
+                  {
+                        "unit": "2BR/2BA Plan B3 (est.)",
+                        "price": 6425,
+                        "sizeM2": 103,
+                        "sizeSqft": 1110,
+                        "moveIn": "2027-03-01",
+                        "note": "New tower; total monthly price incl. recurring fees."
+                  },
+                  {
+                        "unit": "2BR/2BA Plan B4 (est.)",
+                        "price": 7485,
+                        "sizeM2": 110,
+                        "sizeSqft": 1189,
+                        "moveIn": "2027-03-01",
+                        "note": "Higher floor / Manhattan view tier."
+                  }
+            ]
+      },
+      {
+            "id": "everton-jc",
+            "name": "Everton (420 Marin)",
+            "address": "99 Provost St / 420 Marin Blvd, Jersey City, NJ",
+            "lat": 40.72417,
+            "lng": -74.03972,
+            "neighborhood": "Grove Street / Historic Downtown",
+            "rentMin": 5700,
+            "rentMax": 7550,
+            "concession": "Check lease-up specials",
+            "hasConcession": false,
+            "sizeMinM2": 98,
+            "sizeMaxM2": 118,
+            "sizeMinSqft": 1058,
+            "sizeMaxSqft": 1267,
+            "daycares": [
+                  {
+                        "name": "The Brunswick School",
+                        "address": "474 Warren St (VYV Campus)",
+                        "walkMin": 3,
+                        "distM": 210
+                  },
+                  {
+                        "name": "Lightbridge Academy",
+                        "address": "Marin Blvd",
+                        "walkMin": 4,
+                        "distM": 320
+                  },
+                  {
+                        "name": "The Goddard School",
+                        "address": "Powerhouse Arts District",
+                        "walkMin": 5,
+                        "distM": 400
+                  },
+                  {
+                        "name": "Learning Ladders",
+                        "address": "160 Morgan St",
+                        "walkMin": 7,
+                        "distM": 580
+                  },
+                  {
+                        "name": "Key Element Learning",
+                        "address": "338 Grove St",
+                        "walkMin": 7,
+                        "distM": 590
+                  },
+                  {
+                        "name": "Early Beginnings Day School",
+                        "address": "338 Grove St",
+                        "walkMin": 7,
+                        "distM": 590
+                  },
+                  {
+                        "name": "Smart Start Academy",
+                        "address": "532 Jersey Ave",
+                        "walkMin": 7,
+                        "distM": 560
+                  }
+            ],
+            "status": "Tracking",
+            "lastChecked": "2026-12-25",
+            "notes": "New 60-story Hudson Exchange tower (802 units) with flagship ShopRite at base and panoramic skyline views.",
+            "officialUrl": "https://evertonapartments.com/",
+            "officialLabel": "Official Website",
+            "floorPlans": [
+                  {
+                        "unit": "2BR/2BA Standard (est.)",
+                        "price": 5700,
+                        "sizeM2": 98,
+                        "sizeSqft": 1058,
+                        "moveIn": "2027-03-01",
+                        "note": "New lease-up; verify current net effective."
+                  },
+                  {
+                        "unit": "2BR/2BA Corner (est.)",
+                        "price": 7550,
+                        "sizeM2": 118,
+                        "sizeSqft": 1267,
+                        "moveIn": "2027-03-01",
+                        "note": "High-floor corner layout."
+                  }
+            ],
+            "imageUrl": "https://commons.wikimedia.org/wiki/Special:FilePath/420_Marin_Jersey_City.jpg?width=800"
+      },
+      {
+            "id": "the-hendrix",
+            "name": "The Hendrix",
+            "address": "180 Morgan St, Jersey City, NJ",
+            "lat": 40.72028,
+            "lng": -74.04141,
+            "neighborhood": "Grove Street / Historic Downtown",
+            "rentMin": 6450,
+            "rentMax": 6800,
+            "concession": "None listed",
+            "hasConcession": false,
+            "sizeMinM2": 98,
+            "sizeMaxM2": 117,
+            "sizeMinSqft": 1051,
+            "sizeMaxSqft": 1262,
+            "daycares": [
+                  {
+                        "name": "Key Element Learning",
+                        "address": "338 Grove St",
+                        "walkMin": 1,
+                        "distM": 100
+                  },
+                  {
+                        "name": "Early Beginnings Day School",
+                        "address": "338 Grove St",
+                        "walkMin": 1,
+                        "distM": 100
+                  },
+                  {
+                        "name": "The Goddard School",
+                        "address": "Morgan St",
+                        "walkMin": 2,
+                        "distM": 140
+                  },
+                  {
+                        "name": "Learning Ladders",
+                        "address": "160 Morgan St",
+                        "walkMin": 2,
+                        "distM": 130
+                  },
+                  {
+                        "name": "Lightbridge Academy",
+                        "address": "Marin Blvd",
+                        "walkMin": 4,
+                        "distM": 300
+                  },
+                  {
+                        "name": "The Brunswick School",
+                        "address": "474 Warren St (VYV Campus)",
+                        "walkMin": 9,
+                        "distM": 700
+                  },
+                  {
+                        "name": "Smart Start Academy",
+                        "address": "532 Jersey Ave",
+                        "walkMin": 9,
+                        "distM": 700
+                  }
+            ],
+            "status": "Tracking",
+            "lastChecked": "2026-12-25",
+            "notes": "41-story Silverman tower one block from Grove St PATH with pool, WFH lounges, terrace, and Art House Productions theater at base (~15 min / 1220 m walk to 99 Ranch Market).",
+            "officialUrl": "https://thehendrixjc.com/",
+            "officialLabel": "Official Website",
+            "floorPlans": [
+                  {
+                        "unit": "2BR/2BA Residence (est.)",
+                        "price": 6450,
+                        "sizeM2": 98,
+                        "sizeSqft": 1051,
+                        "moveIn": "2027-03-01",
+                        "note": "Market snapshot; confirm live unit inventory."
+                  },
+                  {
+                        "unit": "2BR/2BA Large (est.)",
+                        "price": 6800,
+                        "sizeM2": 117,
+                        "sizeSqft": 1262,
+                        "moveIn": "2027-03-01",
+                        "note": "Spacious downtown layout."
+                  }
+            ]
+      },
+      {
+            "id": "the-lively",
+            "name": "The Lively",
+            "address": "321 Warren St, Jersey City, NJ",
+            "lat": 40.71937,
+            "lng": -74.03892,
+            "neighborhood": "Grove Street / Historic Downtown",
+            "rentMin": 6137,
+            "rentMax": 6450,
+            "concession": "None listed",
+            "hasConcession": false,
+            "sizeMinM2": 91,
+            "sizeMaxM2": 93,
+            "sizeMinSqft": 976,
+            "sizeMaxSqft": 1003,
+            "daycares": [
+                  {
+                        "name": "The Goddard School",
+                        "address": "Powerhouse Arts District",
+                        "walkMin": 2,
+                        "distM": 160
+                  },
+                  {
+                        "name": "Learning Ladders",
+                        "address": "160 Morgan St",
+                        "walkMin": 2,
+                        "distM": 170
+                  },
+                  {
+                        "name": "Lightbridge Academy",
+                        "address": "Downtown JC",
+                        "walkMin": 4,
+                        "distM": 310
+                  },
+                  {
+                        "name": "Early Beginnings Day School",
+                        "address": "109 Christopher Columbus Dr",
+                        "walkMin": 4,
+                        "distM": 350
+                  },
+                  {
+                        "name": "Key Element Learning",
+                        "address": "338 Grove St",
+                        "walkMin": 5,
+                        "distM": 380
+                  },
+                  {
+                        "name": "The Brunswick School",
+                        "address": "474 Warren St (VYV Campus)",
+                        "walkMin": 9,
+                        "distM": 720
+                  }
+            ],
+            "status": "Tracking",
+            "lastChecked": "2026-12-25",
+            "notes": "Modern Powerhouse Arts District rental tower steps from Grove St PATH, cafés, and Warren St dining.",
+            "officialUrl": "https://www.thelivelyapartments.com/",
+            "officialLabel": "Official Website",
+            "floorPlans": [
+                  {
+                        "unit": "2BR/2BA Line 02 (est.)",
+                        "price": 6137,
+                        "sizeM2": 91,
+                        "sizeSqft": 976,
+                        "moveIn": "2027-03-01",
+                        "note": "Base rent snapshot; verify March availability."
+                  }
+            ]
+      },
+      {
+            "id": "vantage-collection",
+            "name": "Vantage Collection",
+            "address": "33 Park View Ave, Jersey City, NJ",
+            "lat": 40.7134,
+            "lng": -74.04439,
+            "neighborhood": "Paulus Hook",
+            "rentMin": 6156,
+            "rentMax": 6506,
+            "concession": "None listed",
+            "hasConcession": false,
+            "sizeMinM2": 104,
+            "sizeMaxM2": 109,
+            "sizeMinSqft": 1123,
+            "sizeMaxSqft": 1174,
+            "daycares": [
+                  {
+                        "name": "Primrose School",
+                        "address": "Liberty Harbor",
+                        "walkMin": 3,
+                        "distM": 230
+                  },
+                  {
+                        "name": "The Goddard School",
+                        "address": "Paulus Hook",
+                        "walkMin": 5,
+                        "distM": 390
+                  },
+                  {
+                        "name": "Early Beginnings Day School",
+                        "address": "109 Christopher Columbus Dr",
+                        "walkMin": 10,
+                        "distM": 760
+                  }
+            ],
+            "status": "Tracking",
+            "lastChecked": "2026-12-25",
+            "notes": "45-story Bozzuto dual high-rise with zero-entry pool, basketball court, and 45th-floor sky lounge overlooking the harbor (~14 min / 1160 m walk to 99 Ranch Market).",
+            "imageUrl": "https://commons.wikimedia.org/wiki/Special:FilePath/Vantage_Tower_1_Jersey_City.jpg?width=800",
+            "officialUrl": "https://vantagejc.com/",
+            "officialLabel": "Official Website",
+            "floorPlans": [
+                  {
+                        "unit": "2BR/2BA Tower (est.)",
+                        "price": 6156,
+                        "sizeM2": 104,
+                        "sizeSqft": 1123,
+                        "moveIn": "2027-03-01",
+                        "note": "Starting rent snapshot; confirm exact tower line."
+                  },
+                  {
+                        "unit": "2BR/2BA High Floor (est.)",
+                        "price": 6506,
+                        "sizeM2": 109,
+                        "sizeSqft": 1174,
+                        "moveIn": "2027-03-01",
+                        "note": "Harbor/Manhattan skyline exposure."
+                  }
+            ]
+      },
+      {
+            "id": "the-blvd-collection",
+            "name": "The BLVD Collection",
+            "address": "425 Washington Blvd, Jersey City, NJ",
+            "lat": 40.7228,
+            "lng": -74.0368,
+            "neighborhood": "Newport",
+            "rentMin": 5080,
+            "rentMax": 5900,
+            "concession": "Check Veris specials",
+            "hasConcession": false,
+            "sizeMinM2": 100,
+            "sizeMaxM2": 112,
+            "sizeMinSqft": 1076,
+            "sizeMaxSqft": 1205,
+            "daycares": [
+                  {
+                        "name": "The Brunswick School",
+                        "address": "474 Warren St (VYV Campus)",
+                        "walkMin": 3,
+                        "distM": 250
+                  },
+                  {
+                        "name": "Bright Horizons",
+                        "address": "Newport Center",
+                        "walkMin": 4,
+                        "distM": 310
+                  },
+                  {
+                        "name": "Lightbridge Academy",
+                        "address": "River Dr S",
+                        "walkMin": 5,
+                        "distM": 390
+                  },
+                  {
+                        "name": "Learning Ladders",
+                        "address": "160 Morgan St",
+                        "walkMin": 7,
+                        "distM": 530
+                  },
+                  {
+                        "name": "Key Element Learning",
+                        "address": "338 Grove St",
+                        "walkMin": 8,
+                        "distM": 670
+                  },
+                  {
+                        "name": "Early Beginnings Day School",
+                        "address": "338 Grove St",
+                        "walkMin": 8,
+                        "distM": 670
+                  }
+            ],
+            "status": "Tracking",
+            "lastChecked": "2026-12-25",
+            "notes": "Veris Residential collection (incl. Marbella) between Newport and Exchange Place with generous 2BR floor plans.",
+            "imageUrl": "https://en.wikipedia.org/wiki/Special:FilePath/Marbella_Apartments%2C_Jersey_City%2C_New_Jersey%2C_US.jpg?width=800",
+            "officialUrl": "https://verisresidential.com/",
+            "officialLabel": "Veris Collection",
+            "floorPlans": [
+                  {
+                        "unit": "2BR/2BA Classic (est.)",
+                        "price": 5080,
+                        "sizeM2": 100,
+                        "sizeSqft": 1076,
+                        "moveIn": "2027-03-01",
+                        "note": "Starting snapshot; verify live availability."
+                  },
+                  {
+                        "unit": "2BR/2BA Larger Line (est.)",
+                        "price": 5670,
+                        "sizeM2": 107,
+                        "sizeSqft": 1152,
+                        "moveIn": "2027-03-01",
+                        "note": "Median asking 2BR estimate."
+                  }
+            ]
+      },
+      {
+            "id": "351-marin",
+            "name": "351 Marin",
+            "address": "351 Marin Blvd, Jersey City, NJ",
+            "lat": 40.7195,
+            "lng": -74.0425,
+            "neighborhood": "Grove Street / Historic Downtown",
+            "rentMin": 5600,
+            "rentMax": 6200,
+            "concession": "Ask leasing office",
+            "hasConcession": false,
+            "sizeMinM2": 95,
+            "sizeMaxM2": 108,
+            "sizeMinSqft": 1020,
+            "sizeMaxSqft": 1160,
+            "daycares": [
+                  {
+                        "name": "Lightbridge Academy",
+                        "address": "Marin Blvd",
+                        "walkMin": 2,
+                        "distM": 150
+                  },
+                  {
+                        "name": "Key Element Learning",
+                        "address": "338 Grove St",
+                        "walkMin": 2,
+                        "distM": 130
+                  },
+                  {
+                        "name": "Early Beginnings Day School",
+                        "address": "338 Grove St",
+                        "walkMin": 2,
+                        "distM": 130
+                  },
+                  {
+                        "name": "Learning Ladders",
+                        "address": "160 Morgan St",
+                        "walkMin": 3,
+                        "distM": 250
+                  },
+                  {
+                        "name": "Primrose School",
+                        "address": "Downtown JC",
+                        "walkMin": 5,
+                        "distM": 390
+                  },
+                  {
+                        "name": "Smart Start Academy",
+                        "address": "532 Jersey Ave",
+                        "walkMin": 9,
+                        "distM": 740
+                  },
+                  {
+                        "name": "The Brunswick School",
+                        "address": "474 Warren St (VYV Campus)",
+                        "walkMin": 11,
+                        "distM": 850
+                  }
+            ],
+            "status": "Tracking",
+            "lastChecked": "2026-12-25",
+            "notes": "KRE Group high-rise in Historic Downtown steps from Grove St PATH; many 2BR quotes are inquiry-only (~14 min / 1090 m walk to 99 Ranch Market).",
+            "imageUrl": "https://commons.wikimedia.org/wiki/Special:FilePath/351_Marin_Jersey_City_002.jpg?width=800",
+            "officialUrl": "https://351marin.com/",
+            "officialLabel": "Official Website",
+            "floorPlans": [
+                  {
+                        "unit": "2BR/2BA Market Est.",
+                        "price": 5600,
+                        "sizeM2": 95,
+                        "sizeSqft": 1020,
+                        "moveIn": "2027-03-01",
+                        "note": "Inquiry-only pricing on several feeds; verify directly."
+                  }
+            ]
+      },
+      {
+            "id": "235-grand",
+            "name": "235 Grand",
+            "address": "235 Grand St, Jersey City, NJ",
+            "lat": 40.7171,
+            "lng": -74.0435,
+            "neighborhood": "Grand St / 99 Ranch",
+            "rentMin": 5125,
+            "rentMax": 5955,
+            "concession": "None listed",
+            "hasConcession": false,
+            "sizeMinM2": 86,
+            "sizeMaxM2": 91,
+            "sizeMinSqft": 925,
+            "sizeMaxSqft": 980,
+            "daycares": [
+                  {
+                        "name": "Early Beginnings Day School",
+                        "address": "109 Christopher Columbus Dr",
+                        "walkMin": 3,
+                        "distM": 260
+                  },
+                  {
+                        "name": "Primrose School",
+                        "address": "Liberty Harbor",
+                        "walkMin": 4,
+                        "distM": 300
+                  },
+                  {
+                        "name": "The Goddard School",
+                        "address": "Paulus Hook",
+                        "walkMin": 5,
+                        "distM": 380
+                  },
+                  {
+                        "name": "Key Element Learning",
+                        "address": "338 Grove St",
+                        "walkMin": 6,
+                        "distM": 480
+                  },
+                  {
+                        "name": "Learning Ladders",
+                        "address": "160 Morgan St",
+                        "walkMin": 7,
+                        "distM": 530
+                  }
+            ],
+            "status": "Tracking",
+            "lastChecked": "2026-12-25",
+            "notes": "45-story modern high-rise with outdoor pool, rooftop BBQs, co-working spaces, and quick walk west to 99 Ranch Market.",
+            "imageUrl": "https://commons.wikimedia.org/wiki/Special:FilePath/235_Grand_Street%2C_Jersey_City.jpg?width=800",
+            "officialUrl": "https://www.235grand.com/",
+            "officialLabel": "Official Website",
+            "floorPlans": [
+                  {
+                        "unit": "2BR/2BA Tower Plan (est.)",
+                        "price": 5125,
+                        "sizeM2": 86,
+                        "sizeSqft": 925,
+                        "moveIn": "2027-03-01",
+                        "note": "Starting snapshot; confirm live floor plans."
+                  }
+            ]
+      },
+      {
+            "id": "333-grand",
+            "name": "333 Grand (Liberty Harbor)",
+            "address": "333 Grand St, Jersey City, NJ",
+            "lat": 40.7168,
+            "lng": -74.0455,
+            "neighborhood": "Grand St / 99 Ranch",
+            "rentMin": 4745,
+            "rentMax": 5150,
+            "concession": "Check Liberty Harbor specials",
+            "hasConcession": false,
+            "sizeMinM2": 89,
+            "sizeMaxM2": 98,
+            "sizeMinSqft": 960,
+            "sizeMaxSqft": 1055,
+            "daycares": [
+                  {
+                        "name": "Primrose School",
+                        "address": "Liberty Harbor",
+                        "walkMin": 3,
+                        "distM": 240
+                  },
+                  {
+                        "name": "Early Beginnings Day School",
+                        "address": "109 Christopher Columbus Dr",
+                        "walkMin": 6,
+                        "distM": 440
+                  },
+                  {
+                        "name": "Key Element Learning",
+                        "address": "338 Grove St",
+                        "walkMin": 8,
+                        "distM": 600
+                  },
+                  {
+                        "name": "Learning Ladders",
+                        "address": "160 Morgan St",
+                        "walkMin": 9,
+                        "distM": 710
+                  }
+            ],
+            "status": "Tracking",
+            "lastChecked": "2026-12-25",
+            "notes": "Liberty Harbor rental building along Grand St right between Grove St PATH and 99 Ranch Market.",
+            "imageUrl": "https://commons.wikimedia.org/wiki/Special:FilePath/Liberty_Harbor%2C_Jersey_City%2C_New_Jersey%2C_US.jpg?width=800",
+            "officialUrl": "https://333grandstreet.libertyharbor.com/",
+            "officialLabel": "Official Website",
+            "floorPlans": [
+                  {
+                        "unit": "2BR/2BA Plan AA (est.)",
+                        "price": 4745,
+                        "sizeM2": 89,
+                        "sizeSqft": 960,
+                        "moveIn": "2027-03-01",
+                        "note": "Starting rent snapshot."
+                  }
+            ]
+      },
+      {
+            "id": "88-regent",
+            "name": "88 Regent (Liberty Harbor)",
+            "address": "88 Regent St, Jersey City, NJ",
+            "lat": 40.7152,
+            "lng": -74.0478,
+            "neighborhood": "Grand St / 99 Ranch",
+            "rentMin": 5550,
+            "rentMax": 6000,
+            "concession": "Check Liberty Harbor specials",
+            "hasConcession": false,
+            "sizeMinM2": 89,
+            "sizeMaxM2": 126,
+            "sizeMinSqft": 961,
+            "sizeMaxSqft": 1357,
+            "daycares": [
+                  {
+                        "name": "Primrose School",
+                        "address": "Liberty Harbor",
+                        "walkMin": 2,
+                        "distM": 140
+                  },
+                  {
+                        "name": "Early Beginnings Day School",
+                        "address": "109 Christopher Columbus Dr",
+                        "walkMin": 10,
+                        "distM": 760
+                  }
+            ],
+            "status": "Tracking",
+            "lastChecked": "2026-12-25",
+            "notes": "Newer Liberty Harbor high-rise with spacious terrace 2BR layouts and easy walk to 99 Ranch Market and Light Rail.",
+            "imageUrl": "https://commons.wikimedia.org/wiki/Special:FilePath/Liberty_Harbor%2C_Jersey_City%2C_New_Jersey%2C_US.jpg?width=800",
+            "officialUrl": "https://www.88regent.com/",
+            "officialLabel": "Official Website",
+            "floorPlans": [
+                  {
+                        "unit": "2BR/2BA Standard (est.)",
+                        "price": 5550,
+                        "sizeM2": 89,
+                        "sizeSqft": 961,
+                        "moveIn": "2027-03-01",
+                        "note": "Verify current March availability."
+                  },
+                  {
+                        "unit": "2BR/2BA Terrace (est.)",
+                        "price": 6000,
+                        "sizeM2": 126,
+                        "sizeSqft": 1357,
+                        "moveIn": "2027-03-01",
+                        "note": "Large terrace layout."
+                  }
+            ]
+      },
+      {
+            "id": "lenox-207-van-vorst",
+            "name": "Lenox (207 Van Vorst)",
+            "address": "207 Van Vorst St, Jersey City, NJ",
+            "lat": 40.71429,
+            "lng": -74.04156,
+            "neighborhood": "Grand St / 99 Ranch",
+            "rentMin": 5600,
+            "rentMax": 6200,
+            "concession": "None listed",
+            "hasConcession": false,
+            "sizeMinM2": 101,
+            "sizeMaxM2": 123,
+            "sizeMinSqft": 1089,
+            "sizeMaxSqft": 1321,
+            "daycares": [
+                  {
+                        "name": "The Goddard School",
+                        "address": "Paulus Hook",
+                        "walkMin": 4,
+                        "distM": 310
+                  },
+                  {
+                        "name": "Primrose School",
+                        "address": "Liberty Harbor",
+                        "walkMin": 5,
+                        "distM": 390
+                  },
+                  {
+                        "name": "Learning Ladders",
+                        "address": "33-35 Hudson St",
+                        "walkMin": 7,
+                        "distM": 590
+                  },
+                  {
+                        "name": "Early Beginnings Day School",
+                        "address": "109 Christopher Columbus Dr",
+                        "walkMin": 8,
+                        "distM": 600
+                  }
+            ],
+            "status": "Tracking",
+            "lastChecked": "2026-12-25",
+            "notes": "Bozzuto-managed Paulus Hook / Van Vorst Park border building with large family-friendly 2BR layouts.",
+            "officialUrl": "https://www.lenoxnj.com/",
+            "officialLabel": "Official Website",
+            "floorPlans": [
+                  {
+                        "unit": "2BR/2BA Plan B7 (est.)",
+                        "price": 5600,
+                        "sizeM2": 101,
+                        "sizeSqft": 1089,
+                        "moveIn": "2027-03-01",
+                        "note": "Average 2BR market estimate."
+                  }
+            ]
+      },
+      {
+            "id": "the-quinn",
+            "name": "The Quinn",
+            "address": "197 Van Vorst St, Jersey City, NJ",
+            "lat": 40.7147,
+            "lng": -74.0422,
+            "neighborhood": "Grand St / 99 Ranch",
+            "rentMin": 5600,
+            "rentMax": 6400,
+            "concession": "None listed",
+            "hasConcession": false,
+            "sizeMinM2": 98,
+            "sizeMaxM2": 113,
+            "sizeMinSqft": 1050,
+            "sizeMaxSqft": 1220,
+            "daycares": [
+                  {
+                        "name": "The Goddard School",
+                        "address": "Paulus Hook",
+                        "walkMin": 4,
+                        "distM": 330
+                  },
+                  {
+                        "name": "Primrose School",
+                        "address": "Liberty Harbor",
+                        "walkMin": 5,
+                        "distM": 380
+                  },
+                  {
+                        "name": "Early Beginnings Day School",
+                        "address": "109 Christopher Columbus Dr",
+                        "walkMin": 7,
+                        "distM": 540
+                  },
+                  {
+                        "name": "Learning Ladders",
+                        "address": "33-35 Hudson St",
+                        "walkMin": 8,
+                        "distM": 670
+                  },
+                  {
+                        "name": "Key Element Learning",
+                        "address": "338 Grove St",
+                        "walkMin": 10,
+                        "distM": 790
+                  }
+            ],
+            "status": "Tracking",
+            "lastChecked": "2026-12-25",
+            "notes": "Adjacent to Van Vorst Park and Lenox; quieter tree-lined block convenient to Grand St & 99 Ranch Market.",
+            "officialUrl": "https://www.quinnjc.com/",
+            "officialLabel": "Official Website",
+            "floorPlans": [
+                  {
+                        "unit": "2BR/2BA Residence (est.)",
+                        "price": 5600,
+                        "sizeM2": 98,
+                        "sizeSqft": 1050,
+                        "moveIn": "2027-03-01",
+                        "note": "Starting snapshot; verify exact units."
+                  }
+            ]
+      },
+      {
+            "id": "295j",
+            "name": "295J",
+            "address": "295 Johnston Ave, Jersey City, NJ",
+            "lat": 40.71194,
+            "lng": -74.05665,
+            "neighborhood": "Grand St / 99 Ranch",
+            "rentMin": 3768,
+            "rentMax": 4450,
+            "concession": "Check leasing specials",
+            "hasConcession": false,
+            "sizeMinM2": 88,
+            "sizeMaxM2": 102,
+            "sizeMinSqft": 950,
+            "sizeMaxSqft": 1100,
+            "daycares": [
+                  {
+                        "name": "Primrose School",
+                        "address": "Liberty Harbor",
+                        "walkMin": 9,
+                        "distM": 720
+                  }
+            ],
+            "status": "Tracking",
+            "lastChecked": "2026-12-25",
+            "notes": "Strong value alternative near Liberty State Park Light Rail and 99 Ranch Market (Bergen-Lafayette border).",
+            "officialUrl": "https://www.liveat295j.com/",
+            "officialLabel": "Official Website",
+            "floorPlans": [
+                  {
+                        "unit": "2BR/2BA Standard (est.)",
+                        "price": 3768,
+                        "sizeM2": 88,
+                        "sizeSqft": 950,
+                        "moveIn": "2027-03-01",
+                        "note": "Base rent snapshot; lower rent tier."
+                  }
+            ]
+      },
+      {
+            "id": "7-seventy-house",
+            "name": "7 Seventy House",
+            "address": "770 Jackson St, Hoboken, NJ",
+            "lat": 40.74747,
+            "lng": -74.0386,
+            "neighborhood": "Hoboken",
+            "rentMin": 5100,
+            "rentMax": 5500,
+            "concession": "None listed",
+            "hasConcession": false,
+            "sizeMinM2": 89,
+            "sizeMaxM2": 102,
+            "sizeMinSqft": 960,
+            "sizeMaxSqft": 1100,
+            "daycares": [
+                  {
+                        "name": "Tessa International School",
+                        "address": "720 Monroe St, Hoboken",
+                        "walkMin": 4,
+                        "distM": 330
+                  },
+                  {
+                        "name": "The Learning Experience",
+                        "address": "900 Monroe St, Hoboken",
+                        "walkMin": 7,
+                        "distM": 590
+                  },
+                  {
+                        "name": "Bright Horizons",
+                        "address": "1155 Maxwell Ln, Hoboken",
+                        "walkMin": 15,
+                        "distM": 1220
+                  }
+            ],
+            "status": "Tracking",
+            "lastChecked": "2026-12-25",
+            "notes": "Family-friendly Hoboken high-rise with children’s playroom, rooftop pool deck, and 2-story fitness center near 9th St Light Rail.",
+            "officialUrl": "https://7seventyhouse.com/",
+            "officialLabel": "Official Website",
+            "floorPlans": [
+                  {
+                        "unit": "2BR/2BA Standard (est.)",
+                        "price": 5100,
+                        "sizeM2": 89,
+                        "sizeSqft": 960,
+                        "moveIn": "2027-03-01",
+                        "note": "Total monthly rent estimate incl. recurring fees."
+                  }
+            ]
+      },
+      {
+            "id": "the-harlow",
+            "name": "The Harlow",
+            "address": "1330 Willow Ave, Hoboken, NJ",
+            "lat": 40.75381,
+            "lng": -74.03015,
+            "neighborhood": "Hoboken",
+            "rentMin": 5650,
+            "rentMax": 6350,
+            "concession": "None listed",
+            "hasConcession": false,
+            "sizeMinM2": 93,
+            "sizeMaxM2": 107,
+            "sizeMinSqft": 1000,
+            "sizeMaxSqft": 1156,
+            "daycares": [
+                  {
+                        "name": "Lightbridge Academy",
+                        "address": "1414 Willow Ave, Hoboken",
+                        "walkMin": 2,
+                        "distM": 130
+                  },
+                  {
+                        "name": "Bright Horizons",
+                        "address": "1155 Maxwell Ln, Hoboken",
+                        "walkMin": 8,
+                        "distM": 670
+                  },
+                  {
+                        "name": "The Learning Experience",
+                        "address": "900 Monroe St, Hoboken",
+                        "walkMin": 10,
+                        "distM": 800
+                  },
+                  {
+                        "name": "Tessa International School",
+                        "address": "720 Monroe St, Hoboken",
+                        "walkMin": 12,
+                        "distM": 970
+                  }
+            ],
+            "status": "Tracking",
+            "lastChecked": "2026-12-25",
+            "notes": "Uptown/Northwest Hoboken boutique green tower (Bozzuto) with pool courtyard, spa baths, and quick walk to Lightbridge Willow.",
+            "officialUrl": "https://www.bozzuto.com/",
+            "officialLabel": "Bozzuto Listing",
+            "floorPlans": [
+                  {
+                        "unit": "2BR/2BA Residence (est.)",
+                        "price": 5650,
+                        "sizeM2": 93,
+                        "sizeSqft": 1000,
+                        "moveIn": "2027-03-01",
+                        "note": "Starting snapshot; verify exact exposure."
+                  }
+            ]
+      },
+      {
+            "id": "park-and-garden",
+            "name": "Park + Garden",
+            "address": "1450 Garden St, Hoboken, NJ",
+            "lat": 40.7544,
+            "lng": -74.02775,
+            "neighborhood": "Hoboken",
+            "rentMin": 5500,
+            "rentMax": 6100,
+            "concession": "None listed",
+            "hasConcession": false,
+            "sizeMinM2": 100,
+            "sizeMaxM2": 103,
+            "sizeMinSqft": 1080,
+            "sizeMaxSqft": 1108,
+            "daycares": [
+                  {
+                        "name": "Lightbridge Academy",
+                        "address": "1414 Willow Ave, Hoboken",
+                        "walkMin": 2,
+                        "distM": 190
+                  },
+                  {
+                        "name": "Bright Horizons",
+                        "address": "1155 Maxwell Ln, Hoboken",
+                        "walkMin": 8,
+                        "distM": 680
+                  },
+                  {
+                        "name": "The Learning Experience",
+                        "address": "900 Monroe St, Hoboken",
+                        "walkMin": 13,
+                        "distM": 1070
+                  },
+                  {
+                        "name": "Tessa International School",
+                        "address": "720 Monroe St, Hoboken",
+                        "walkMin": 15,
+                        "distM": 1230
+                  }
+            ],
+            "status": "Tracking",
+            "lastChecked": "2026-12-25",
+            "notes": "Uptown Hoboken Bozzuto building with automated parking, pool, indoor basketball court, and easy access to NY Waterway ferry.",
+            "officialUrl": "https://www.bozzuto.com/",
+            "officialLabel": "Bozzuto Listing",
+            "floorPlans": [
+                  {
+                        "unit": "2BR/2BA Classic (est.)",
+                        "price": 5500,
+                        "sizeM2": 100,
+                        "sizeSqft": 1080,
+                        "moveIn": "2027-03-01",
+                        "note": "Market estimate; verify March availability."
+                  }
+            ]
+      },
+      {
+            "id": "the-vine-hoboken",
+            "name": "The Vine",
+            "address": "900 Monroe St, Hoboken, NJ",
+            "lat": 40.7516,
+            "lng": -74.0372,
+            "neighborhood": "Hoboken",
+            "rentMin": 4500,
+            "rentMax": 6000,
+            "concession": "None listed",
+            "hasConcession": false,
+            "sizeMinM2": 93,
+            "sizeMaxM2": 115,
+            "sizeMinSqft": 1000,
+            "sizeMaxSqft": 1240,
+            "daycares": [
+                  {
+                        "name": "The Learning Experience",
+                        "address": "900 Monroe St, Hoboken",
+                        "walkMin": 1,
+                        "distM": 0
+                  },
+                  {
+                        "name": "Tessa International School",
+                        "address": "720 Monroe St, Hoboken",
+                        "walkMin": 3,
+                        "distM": 270
+                  },
+                  {
+                        "name": "Lightbridge Academy",
+                        "address": "1414 Willow Ave, Hoboken",
+                        "walkMin": 11,
+                        "distM": 910
+                  },
+                  {
+                        "name": "Bright Horizons",
+                        "address": "1155 Maxwell Ln, Hoboken",
+                        "walkMin": 14,
+                        "distM": 1080
+                  }
+            ],
+            "status": "Tracking",
+            "lastChecked": "2026-12-25",
+            "notes": "Right by 9th St Light Rail with pool & roof terrace; The Learning Experience daycare is in the same building.",
+            "officialUrl": "https://vinehoboken.com/",
+            "officialLabel": "Official Website",
+            "floorPlans": [
+                  {
+                        "unit": "2BR/2BA Residence (est.)",
+                        "price": 4500,
+                        "sizeM2": 93,
+                        "sizeSqft": 1000,
+                        "moveIn": "2027-03-01",
+                        "note": "Limited 2BR inventory; confirm live availability."
+                  }
+            ]
+      },
+      {
+            "id": "edge-lofts-hoboken",
+            "name": "Edge Lofts (Adams / Clinton)",
+            "address": "1405 Adams St, Hoboken, NJ",
+            "lat": 40.7548,
+            "lng": -74.032,
+            "neighborhood": "Hoboken",
+            "rentMin": 5400,
+            "rentMax": 6500,
+            "concession": "None listed",
+            "hasConcession": false,
+            "sizeMinM2": 95,
+            "sizeMaxM2": 114,
+            "sizeMinSqft": 1027,
+            "sizeMaxSqft": 1232,
+            "daycares": [
+                  {
+                        "name": "Lightbridge Academy",
+                        "address": "1414 Willow Ave, Hoboken",
+                        "walkMin": 3,
+                        "distM": 260
+                  },
+                  {
+                        "name": "The Learning Experience",
+                        "address": "900 Monroe St, Hoboken",
+                        "walkMin": 9,
+                        "distM": 710
+                  },
+                  {
+                        "name": "Bright Horizons",
+                        "address": "1155 Maxwell Ln, Hoboken",
+                        "walkMin": 11,
+                        "distM": 890
+                  },
+                  {
+                        "name": "Tessa International School",
+                        "address": "720 Monroe St, Hoboken",
+                        "walkMin": 12,
+                        "distM": 920
+                  }
+            ],
+            "status": "Tracking",
+            "lastChecked": "2026-12-25",
+            "notes": "Modern north-end Hoboken loft residences with 11-foot ceilings and floor-to-ceiling windows.",
+            "officialUrl": "https://www.bozzuto.com/",
+            "officialLabel": "Bozzuto Listing",
+            "floorPlans": [
+                  {
+                        "unit": "2BR/2BA Loft (est.)",
+                        "price": 5400,
+                        "sizeM2": 95,
+                        "sizeSqft": 1027,
+                        "moveIn": "2027-03-01",
+                        "note": "Starting rent estimate."
+                  }
+            ]
       }
     ];
 
     const DEFAULT_CHECKLIST = [
       { id: 'c1', text: 'Submit 60-day lease non-renewal notice for current apartment (End of Dec 2026)', due: 'Dec 31, 2026', done: false },
-      { id: 'c2', text: 'Confirm daycare waitlist/spot availability (Learning Ladders, Waterfront Montessori, Smart Start)', due: 'Jan 5, 2027', done: false },
+      { id: 'c2', text: 'Confirm daycare waitlist/spot availability (The Brunswick School, Learning Ladders, Key Element Learning, Smart Start)', due: 'Jan 5, 2027', done: false },
       { id: 'c3', text: 'Schedule in-person or virtual tours for top 3 favorites', due: 'Jan 12, 2027', done: false },
       { id: 'c4', text: 'Prepare application packet (pay stubs, W-2s, credit check, IDs)', due: 'Jan 18, 2027', done: false },
       { id: 'c5', text: 'Sign 2BR lease targeting early March 2027 move-in date', due: 'Jan 25, 2027', done: false },
@@ -1243,6 +2769,7 @@
     function getNeighborhoodShort(n) {
       if (n.startsWith('Waterfront')) return 'Waterfront';
       if (n.startsWith('Grove Street')) return 'Grove St / Downtown';
+      if (n.startsWith('Grand St')) return 'Grand St / 99 Ranch';
       return n;
     }
 
@@ -1325,14 +2852,14 @@
 
     function updateRentSliderLabel() {
       const val = Number(document.getElementById('rent-slider').value);
-      document.getElementById('rent-slider-val').textContent = val >= 7500 ? 'Any' : fmtCurrency(val);
+      document.getElementById('rent-slider-val').textContent = val >= 8000 ? 'Any' : fmtCurrency(val);
     }
 
     function resetFilters() {
       currentNeighborhood = 'All';
       document.getElementById('search-input').value = '';
       document.getElementById('daycare-filter').value = 'All';
-      document.getElementById('rent-slider').value = 7000;
+      document.getElementById('rent-slider').value = 8000;
       document.getElementById('sort-select').value = 'price-asc';
       document.getElementById('hide-dismissed').checked = true;
       renderNeighborhoodPills();
@@ -1350,7 +2877,7 @@
       let filtered = buildings.filter(b => {
         if (hideDismissed && b.status === 'Dismissed') return false;
         if (currentNeighborhood !== 'All' && b.neighborhood !== currentNeighborhood) return false;
-        if (maxRent < 7500 && b.rentMin > maxRent) return false;
+        if (maxRent < 8000 && b.rentMin > maxRent) return false;
         if (daycare !== 'All' && !b.daycares.some(d => d.name.toLowerCase().includes(daycare.toLowerCase()))) return false;
         if (search) {
           const hay = [
@@ -1424,6 +2951,26 @@
       document.getElementById('kpi-avg-dist-sub').textContent = `~${fmtDistance(Math.round(avgDistM))} average distance`;
     }
 
+    function renderBuildingPhoto(b, sizeClass = 'w-16 h-16 sm:w-20 sm:h-20 rounded-xl', linkFull = false) {
+      const initials = String(b.name || 'JC')
+        .replace(/[^A-Za-z0-9 ]+/g, ' ')
+        .trim()
+        .split(/\s+/)
+        .slice(0, 2)
+        .map(w => w[0] || '')
+        .join('')
+        .toUpperCase() || 'JC';
+      const fallbackHtml = `<div class="photo-fallback ${b.imageUrl ? 'hidden' : 'flex'} w-full h-full items-center justify-center bg-gradient-to-br from-slate-100 to-indigo-100 text-indigo-700 font-bold text-sm select-none" aria-hidden="true">${escapeHtml(initials)}</div>`;
+      const imgHtml = b.imageUrl
+        ? `<img src="${escapeHtml(b.imageUrl)}" alt="${escapeHtml(b.name)} exterior" loading="lazy" referrerpolicy="no-referrer" class="w-full h-full object-cover" onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden'); this.nextElementSibling.classList.add('flex');" />`
+        : '';
+      const inner = `<div class="${sizeClass} shrink-0 overflow-hidden border border-slate-200 bg-slate-100 shadow-sm">${imgHtml}${fallbackHtml}</div>`;
+      if (linkFull && b.imageUrl) {
+        return `<a href="${escapeHtml(b.imageUrl)}" target="_blank" rel="noopener noreferrer" title="View full exterior photo of ${escapeHtml(b.name)}" class="shrink-0 block hover:opacity-90 transition-opacity">${inner}</a>`;
+      }
+      return inner;
+    }
+
     // =========================================================================
     // Rendering: Cards Grid
     // =========================================================================
@@ -1462,17 +3009,20 @@
             <div class="p-4 sm:p-5 space-y-3.5 flex-1">
               <!-- Card Header -->
               <div class="flex items-start justify-between gap-3">
-                <div>
-                  <div class="flex items-center gap-2 flex-wrap">
-                    <h3 class="text-base sm:text-lg font-bold text-slate-900 leading-tight">${b.name}</h3>
-                    <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-100">
-                      ${getNeighborhoodShort(b.neighborhood)}
-                    </span>
+                <div class="flex items-start gap-3 min-w-0">
+                  ${renderBuildingPhoto(b, 'w-16 h-16 sm:w-20 sm:h-20 rounded-xl', true)}
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-2 flex-wrap">
+                      <h3 class="text-base sm:text-lg font-bold text-slate-900 leading-tight">${escapeHtml(b.name)}</h3>
+                      <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-100">
+                        ${escapeHtml(getNeighborhoodShort(b.neighborhood))}
+                      </span>
+                    </div>
+                    <p class="text-xs text-slate-500 mt-0.5 flex items-center gap-1">
+                      <svg class="w-3.5 h-3.5 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" /><path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
+                      <span class="truncate">${escapeHtml(b.address)}</span>
+                    </p>
                   </div>
-                  <p class="text-xs text-slate-500 mt-0.5 flex items-center gap-1">
-                    <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" /><path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
-                    ${b.address}
-                  </p>
                 </div>
 
                 <!-- Quick Status Selector -->
@@ -1561,8 +3111,13 @@
         return `
           <tr class="hover:bg-slate-50 transition-colors">
             <td class="py-3 px-4">
-              <div class="font-semibold text-slate-900">${b.name}</div>
-              <div class="text-xs text-slate-500">${b.address}</div>
+              <div class="flex items-center gap-2.5">
+                ${renderBuildingPhoto(b, 'w-10 h-10 rounded-lg', false)}
+                <div>
+                  <div class="font-semibold text-slate-900">${escapeHtml(b.name)}</div>
+                  <div class="text-xs text-slate-500">${escapeHtml(b.address)}</div>
+                </div>
+              </div>
             </td>
             <td class="py-3 px-4">
               <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-50 text-indigo-700">${getNeighborhoodShort(b.neighborhood)}</span>
@@ -1767,12 +3322,17 @@
           : `${fmtCurrency(b.rentMin)}–${fmtCurrency(b.rentMax)}`;
         return `
           <button type="button" onclick="selectMapBuilding('${escapeHtml(b.id)}')" class="w-full text-left px-4 py-3 transition-colors ${isSelected ? 'bg-indigo-50/80 border-l-4 border-l-indigo-600' : 'hover:bg-slate-50 border-l-4 border-l-transparent'}">
-            <div class="flex items-start justify-between gap-2">
-              <div class="font-semibold text-sm text-slate-900 leading-snug">${escapeHtml(b.name)}</div>
-              <span class="shrink-0 px-2 py-0.5 rounded-full text-[10px] font-semibold border ${statusCls}">${escapeHtml(b.status)}</span>
+            <div class="flex items-start gap-2.5">
+              ${renderBuildingPhoto(b, 'w-11 h-11 rounded-lg', false)}
+              <div class="min-w-0 flex-1">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="font-semibold text-sm text-slate-900 leading-snug truncate">${escapeHtml(b.name)}</div>
+                  <span class="shrink-0 px-2 py-0.5 rounded-full text-[10px] font-semibold border ${statusCls}">${escapeHtml(b.status)}</span>
+                </div>
+                <div class="text-xs text-slate-500 mt-0.5">${escapeHtml(getNeighborhoodShort(b.neighborhood))} • ${escapeHtml(rentRange)}/mo</div>
+                <div class="text-[11px] text-sky-700 mt-1">${escapeHtml(nearest.name)} ~${nearest.walkMin} min (${fmtDistance(nearest.distM)})</div>
+              </div>
             </div>
-            <div class="text-xs text-slate-500 mt-0.5">${escapeHtml(getNeighborhoodShort(b.neighborhood))} • ${escapeHtml(rentRange)}/mo</div>
-            <div class="text-[11px] text-sky-700 mt-1">${escapeHtml(nearest.name)} ~${nearest.walkMin} min (${fmtDistance(nearest.distM)})</div>
           </button>
         `;
       }).join('');
@@ -1898,15 +3458,21 @@
       const rentRange = b.rentMin === b.rentMax
         ? `${fmtCurrency(b.rentMin)}+`
         : `${fmtCurrency(b.rentMin)}–${fmtCurrency(b.rentMax)}`;
+      const photoTag = b.imageUrl
+        ? `<img src="${escapeHtml(b.imageUrl)}" alt="${escapeHtml(b.name)} exterior" referrerpolicy="no-referrer" style="width:68px;height:52px;object-fit:cover;border-radius:8px;flex-shrink:0;border:1px solid #e2e8f0;" onerror="this.style.display='none'" />`
+        : '';
       const content = `
-        <div style="font-family:Inter,system-ui,sans-serif;max-width:240px;line-height:1.4;color:#0f172a;">
-          <div style="font-weight:700;font-size:13px;">${escapeHtml(b.name)}</div>
-          <div style="font-size:11px;color:#475569;margin-bottom:4px;">${escapeHtml(b.address)}</div>
-          <div style="font-size:12px;font-weight:600;color:#4338ca;">${escapeHtml(rentRange)}/mo • ${escapeHtml(fmtSizeRange(b))}</div>
-          <div style="font-size:11px;color:#0369a1;margin-top:2px;">${escapeHtml(nearest.name)} ~${nearest.walkMin} min (${escapeHtml(fmtDistance(nearest.distM))})</div>
-          <div style="margin-top:6px;display:flex;gap:10px;font-size:11px;font-weight:600;">
-            <a href="${escapeHtml(getGoogleMapsUrl(b))}" target="_blank" rel="noopener noreferrer" style="color:#4f46e5;text-decoration:underline;">Google Maps</a>
-            <a href="${escapeHtml(getGoogleMapsDirectionsUrl(b))}" target="_blank" rel="noopener noreferrer" style="color:#0f172a;text-decoration:underline;">Directions</a>
+        <div style="font-family:Inter,system-ui,sans-serif;max-width:290px;line-height:1.4;color:#0f172a;display:flex;gap:10px;align-items:flex-start;">
+          ${photoTag}
+          <div style="min-width:0;">
+            <div style="font-weight:700;font-size:13px;">${escapeHtml(b.name)}</div>
+            <div style="font-size:11px;color:#475569;margin-bottom:4px;">${escapeHtml(b.address)}</div>
+            <div style="font-size:12px;font-weight:600;color:#4338ca;">${escapeHtml(rentRange)}/mo • ${escapeHtml(fmtSizeRange(b))}</div>
+            <div style="font-size:11px;color:#0369a1;margin-top:2px;">${escapeHtml(nearest.name)} ~${nearest.walkMin} min (${escapeHtml(fmtDistance(nearest.distM))})</div>
+            <div style="margin-top:6px;display:flex;gap:10px;font-size:11px;font-weight:600;">
+              <a href="${escapeHtml(getGoogleMapsUrl(b))}" target="_blank" rel="noopener noreferrer" style="color:#4f46e5;text-decoration:underline;">Google Maps</a>
+              <a href="${escapeHtml(getGoogleMapsDirectionsUrl(b))}" target="_blank" rel="noopener noreferrer" style="color:#0f172a;text-decoration:underline;">Directions</a>
+            </div>
           </div>
         </div>
       `;
@@ -2043,6 +3609,7 @@
         }
         const neighborhood = document.getElementById('form-new-neighborhood').value;
         const address = document.getElementById('form-new-address').value.trim() || 'Jersey City, NJ';
+        const imageUrl = document.getElementById('form-new-image').value.trim();
         const daycareName = document.getElementById('form-new-daycare').value;
         const walkMin = Number(document.getElementById('form-new-walk').value) || 3;
 
@@ -2063,6 +3630,7 @@
           status: 'Tracking',
           lastChecked: today,
           notes: note,
+          ...(imageUrl ? { imageUrl } : {}),
           officialUrl: `https://www.newportrentals.com/apartments-jersey-city-for-rent/`,
           officialLabel: 'Official Floor Plans',
           floorPlans: [newPlan]
