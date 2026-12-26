@@ -229,6 +229,9 @@
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
       background: #e2e8f0;
     }
+    .leaflet-tile-pane.osm-clean {
+      filter: saturate(0.78) contrast(0.97) brightness(1.03);
+    }
     .leaflet-popup-content-wrapper {
       border-radius: 14px;
       box-shadow: 0 12px 28px rgba(15, 23, 42, 0.2);
@@ -554,23 +557,31 @@
             City Overview
           </button>
           <button onclick="toggleMapKeyPanel()" class="px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-white text-indigo-700 border border-indigo-200 hover:bg-indigo-50 transition-all">
-            Google Maps Key
+            Map Keys
           </button>
         </div>
       </div>
 
-      <!-- Optional Google Maps API Key Bar (stored locally in localStorage) -->
-      <div id="map-key-panel" class="hidden px-4 py-3 bg-indigo-50/70 border-b border-indigo-100">
+      <!-- Optional Map API Keys Bar (stored locally in localStorage) -->
+      <div id="map-key-panel" class="hidden px-4 py-3 bg-indigo-50/70 border-b border-indigo-100 space-y-2.5">
         <div class="flex flex-col sm:flex-row sm:items-center gap-2">
-          <label for="gmaps-api-key-input" class="text-xs font-semibold text-indigo-900 shrink-0">Maps JavaScript API Key:</label>
-          <input id="gmaps-api-key-input" type="password" placeholder="AIza... (saved only in your browser)" class="flex-1 px-3 py-1.5 text-xs bg-white border border-indigo-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <label for="carto-api-key-input" class="text-xs font-semibold text-indigo-900 sm:w-44 shrink-0">CARTO Basemaps Key:</label>
+          <input id="carto-api-key-input" type="password" placeholder="Optional CARTO Voyager API key (saved in browser)" class="flex-1 px-3 py-1.5 text-xs bg-white border border-indigo-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
           <div class="flex items-center gap-1.5">
-            <button type="button" onclick="saveGoogleMapsApiKey()" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-indigo-600 text-white hover:bg-indigo-700">Save &amp; Switch to Google Maps</button>
-            <button type="button" onclick="clearGoogleMapsApiKey()" class="px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-white text-slate-600 border border-slate-300 hover:bg-slate-100">Use Free Map</button>
+            <button type="button" onclick="saveCartoApiKey()" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-indigo-600 text-white hover:bg-indigo-700">Save CARTO Key</button>
+            <button type="button" onclick="clearCartoApiKey()" class="px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-white text-slate-600 border border-slate-300 hover:bg-slate-100">Use Free OSM</button>
           </div>
         </div>
-        <p class="text-[11px] text-indigo-700/90 mt-1.5">
-          Default mode uses an interactive Leaflet/CARTO map so all property names &amp; rents appear simultaneously and pan/zoom filters the list without needing an API key (Google's free embed iframe only supports a single pin and blocks viewport bounds). Add a restricted Maps JavaScript API key to switch to Google Maps tiles with the same labeled pills &amp; viewport filtering.
+        <div class="flex flex-col sm:flex-row sm:items-center gap-2">
+          <label for="gmaps-api-key-input" class="text-xs font-semibold text-indigo-900 sm:w-44 shrink-0">Google Maps JS API Key:</label>
+          <input id="gmaps-api-key-input" type="password" placeholder="Optional AIza... key (saved only in your browser)" class="flex-1 px-3 py-1.5 text-xs bg-white border border-indigo-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <div class="flex items-center gap-1.5">
+            <button type="button" onclick="saveGoogleMapsApiKey()" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-indigo-600 text-white hover:bg-indigo-700">Use Google Maps</button>
+            <button type="button" onclick="clearGoogleMapsApiKey()" class="px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-white text-slate-600 border border-slate-300 hover:bg-slate-100">Clear</button>
+          </div>
+        </div>
+        <p class="text-[11px] text-indigo-700/90">
+          Default mode uses free <strong>OpenStreetMap</strong> tiles (no API key required) with all property names &amp; rents shown simultaneously and pan/zoom bounds filtering. Paste a <strong>CARTO</strong> key for cleaner Voyager tiles, or a restricted <strong>Google Maps JS API</strong> key to switch to Google Maps with the same labeled pills.
         </p>
       </div>
 
@@ -828,9 +839,10 @@
     const CHECKLIST_KEY = 'jc_apt_movein_checklist_v1';
     const META_KEY = 'jc_apt_daycare_tracker_meta_v1';
     const GMAPS_KEY_STORAGE = 'jc_apt_gmaps_api_key_v1';
-    // Optional: set a domain-restricted Google Maps JavaScript API key here,
-    // or enter it in the Map view's "Google Maps Key" panel (kept in localStorage).
+    const CARTO_KEY_STORAGE = 'jc_apt_carto_api_key_v1';
+    // Optional: set domain-restricted API keys here, or enter them in the Map view's "Map Keys" panel (kept in localStorage).
     const DEFAULT_GOOGLE_MAPS_API_KEY = '';
+    const DEFAULT_CARTO_API_KEY = '';
 
     const NEIGHBORHOODS = [
       'All',
@@ -2676,6 +2688,8 @@
     let ignoreMapMoveTimer = null;
     let activeMapEngine = 'none'; // 'leaflet' | 'gmaps' | 'embed' | 'none'
     let leafletMap = null;
+    let leafletTileLayer = null;
+    let cartoTileFailed = false;
     let leafletMarkers = new Map();
     let leafletMarkerSignature = '';
     let leafletScriptLoading = false;
@@ -3702,20 +3716,53 @@
       }
     }
 
+    function getSavedCartoApiKey() {
+      try {
+        return (localStorage.getItem(CARTO_KEY_STORAGE) || DEFAULT_CARTO_API_KEY || '').trim();
+      } catch (e) {
+        return DEFAULT_CARTO_API_KEY || '';
+      }
+    }
+
     function toggleMapKeyPanel() {
       const panel = document.getElementById('map-key-panel');
       panel.classList.toggle('hidden');
       if (!panel.classList.contains('hidden')) {
-        const input = document.getElementById('gmaps-api-key-input');
-        input.value = getSavedGoogleMapsApiKey();
-        input.focus();
+        const cartoInput = document.getElementById('carto-api-key-input');
+        const gmapsInput = document.getElementById('gmaps-api-key-input');
+        if (cartoInput) cartoInput.value = getSavedCartoApiKey();
+        if (gmapsInput) gmapsInput.value = getSavedGoogleMapsApiKey();
+        (cartoInput || gmapsInput).focus();
       }
+    }
+
+    function saveCartoApiKey() {
+      const key = (document.getElementById('carto-api-key-input')?.value || '').trim();
+      if (!key) {
+        showToast('Enter a CARTO API key or click Use Free OSM');
+        return;
+      }
+      try { localStorage.setItem(CARTO_KEY_STORAGE, key); } catch (e) {}
+      cartoTileFailed = false;
+      document.getElementById('map-key-panel').classList.add('hidden');
+      if (leafletMap) updateLeafletTileLayer();
+      showToast('CARTO key saved — switched to Voyager basemap');
+    }
+
+    function clearCartoApiKey() {
+      try { localStorage.removeItem(CARTO_KEY_STORAGE); } catch (e) {}
+      const cartoInput = document.getElementById('carto-api-key-input');
+      if (cartoInput) cartoInput.value = '';
+      cartoTileFailed = false;
+      document.getElementById('map-key-panel').classList.add('hidden');
+      if (leafletMap) updateLeafletTileLayer();
+      showToast('Switched to free OpenStreetMap tiles');
     }
 
     function saveGoogleMapsApiKey() {
       const key = document.getElementById('gmaps-api-key-input').value.trim();
       if (!key) {
-        showToast('Enter a Google Maps API key or click Use Free Map');
+        showToast('Enter a Google Maps API key or click Clear');
         return;
       }
       try { localStorage.setItem(GMAPS_KEY_STORAGE, key); } catch (e) {}
@@ -4003,6 +4050,44 @@
       return list.filter(hasCoords).map(b => `${b.id}:${b.lat},${b.lng}:${b.rentMin}-${b.rentMax}:${b.status}:${b.name}:${currentUnit}`).join('|');
     }
 
+    function updateLeafletTileLayer() {
+      if (!leafletMap || !window.L) return;
+      if (leafletTileLayer) {
+        if (typeof leafletMap.removeLayer === 'function') leafletMap.removeLayer(leafletTileLayer);
+        else if (typeof leafletTileLayer.remove === 'function') leafletTileLayer.remove();
+        leafletTileLayer = null;
+      }
+
+      const cartoKey = getSavedCartoApiKey();
+      const tilePane = typeof leafletMap.getPane === 'function' ? leafletMap.getPane('tilePane') : null;
+
+      if (cartoKey && !cartoTileFailed) {
+        if (tilePane && tilePane.classList) tilePane.classList.remove('osm-clean');
+        leafletTileLayer = L.tileLayer(
+          `https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png?key=${encodeURIComponent(cartoKey)}`,
+          {
+            attribution: '&copy; OpenStreetMap &copy; CARTO',
+            subdomains: 'abcd',
+            maxZoom: 20
+          }
+        );
+        leafletTileLayer.on('tileerror', () => {
+          if (!cartoTileFailed) {
+            cartoTileFailed = true;
+            showToast('CARTO tile error — falling back to free OpenStreetMap');
+            updateLeafletTileLayer();
+          }
+        });
+      } else {
+        if (tilePane && tilePane.classList) tilePane.classList.add('osm-clean');
+        leafletTileLayer = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+          attribution: '&copy; OpenStreetMap contributors',
+          maxZoom: 19
+        });
+      }
+      leafletTileLayer.addTo(leafletMap);
+    }
+
     // -------------------------------------------------------------------------
     // Engine 1: Leaflet Interactive Map (Zero-Key Priceline / Agoda Mode)
     // -------------------------------------------------------------------------
@@ -4023,21 +4108,7 @@
           zoomControl: true,
           scrollWheelZoom: true
         });
-        const cartoLayer = L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-          attribution: '&copy; OpenStreetMap &copy; CARTO',
-          subdomains: 'abcd',
-          maxZoom: 20
-        });
-        cartoLayer.on('tileerror', () => {
-          if (!leafletMap._osmFallbackAdded) {
-            leafletMap._osmFallbackAdded = true;
-            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-              attribution: '&copy; OpenStreetMap contributors',
-              maxZoom: 19
-            }).addTo(leafletMap);
-          }
-        });
-        cartoLayer.addTo(leafletMap);
+        updateLeafletTileLayer();
 
         leafletMap.on('dragstart', () => {
           ignoreNextMapMove = false;
