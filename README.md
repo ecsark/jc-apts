@@ -1,12 +1,14 @@
 # Jersey City Apartment & Daycare Tracker
 
-A single-file interactive dashboard for tracking 2-bedroom apartments in Jersey City (Waterfront / Exchange Place, Newport, Paulus Hook, and Grove Street / Historic Downtown) alongside walking distance to nearby daycares, targeting an early March 2027 move-in.
+A single-file interactive dashboard for tracking 2-bedroom apartments in Jersey City and Hoboken (Waterfront / Exchange Place, Newport, Paulus Hook, Grove Street / Historic Downtown, Grand St / 99 Ranch, and Hoboken) alongside walking distance to nearby daycares, targeting an early March 2027 move-in.
 
 ## Features
 
 - **KPI Summary**: Tracks active buildings, favorites/dismissed counts, active 2BR floor plans, concessions, average net effective rent, average daycare walk time/distance, and move-in target.
-- **Filtering & Sorting**: Filter by neighborhood, daycare center, max monthly rent slider, search query (building name, address, notes, daycares, floor plans), and dismissed status; sort by price, size, or daycare walk time.
-- **Cards & Table Views**: Switch between expandable building cards (with logged floor plan drawers) and a compact comparison table.
+- **Filtering & Sorting**: Filter by neighborhood, daycare center, max monthly rent slider, search query (building name, address, notes, daycares, floor plans), map viewport bounds, and dismissed status; sort by price, size, or daycare walk time.
+- **Cards, Table & Interactive Map Views**: Switch between expandable building cards (with logged floor plan drawers), a compact comparison table, and a Priceline/Agoda-style interactive map where all matching property names and starting rents appear simultaneously as clickable pills. Zooming or panning the map narrows the visible listing count, sidebar, cards, and table dynamically (with a **Filter as map moves** toggle, manual **Search this area** button, and **Clear area** pill).
+  - **Zero-key default**: Uses Leaflet + CARTO Voyager (with OpenStreetMap fallback) for simultaneous labeled pins and pan/zoom bounds filtering without an API key.
+  - **Optional Google Maps mode**: Enter a restricted Google Maps JavaScript API key under **Google Maps Key** to switch to Google Maps tiles with custom `OverlayView` labeled pills and the same viewport filtering. (Google's key-free `output=embed` iframe is only used as a last-resort offline fallback because it cannot render multiple custom labels or expose viewport bounds.)
 - **Unit Toggle**: Switch smoothly between Metric (`m²` / `m`, default) and Imperial (`sq ft` / `mi`).
 - **Listing Management**: Update building status (`Tracking`, `Tour Scheduled`, `Applied`, `Favorite`, `Dismissed`), log new floor plans to existing buildings, or add new buildings from the browser.
 - **Check-In Report**: Summarizes favorites/tours, active concessions, average 2BR rent by neighborhood (bar chart), copyable text summary, and a persistent 60-day notice & move-in checklist.

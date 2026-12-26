@@ -10,6 +10,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Leaflet CSS (zero-key Priceline/Agoda-style interactive map) -->
+  <link id="leaflet-css" rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
   <script>
     tailwind.config = {
       theme: {
@@ -72,12 +74,181 @@
       to { opacity: 1; transform: translateY(0) scale(1); }
     }
     .animate-fade-up { animation: fadeUp 0.18s ease-out forwards; }
+    /* Mobile scroll-to-hide header (matches Tailwind sm breakpoint < 640px) */
+    @media (max-width: 639px) {
+      #site-header {
+        transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+        will-change: transform;
+      }
+      #site-header.header-hidden {
+        transform: translateY(-100%);
+        pointer-events: none;
+      }
+      #site-header.header-hidden:focus-within {
+        transform: translateY(0);
+        pointer-events: auto;
+      }
+    }
+    @media (max-width: 639px) and (prefers-reduced-motion: reduce) {
+      #site-header {
+        transition: none;
+      }
+    }
+
+    /* Priceline / Agoda style interactive property pills */
+    .map-pill-wrap {
+      background: transparent !important;
+      border: none !important;
+    }
+    .map-pill-anchor {
+      position: relative;
+      display: inline-flex;
+      transform: translate(-50%, -100%);
+      padding-bottom: 6px;
+      pointer-events: auto;
+    }
+    .map-pill {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 8px;
+      border-radius: 9999px;
+      background: #ffffff;
+      color: #0f172a;
+      border: 1.5px solid #cbd5e1;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.18);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      font-size: 11px;
+      line-height: 1.1;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: transform 0.12s ease, background-color 0.12s ease, color 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease;
+      user-select: none;
+    }
+    .map-pill::after {
+      content: '';
+      position: absolute;
+      left: 50%;
+      bottom: -5px;
+      transform: translateX(-50%);
+      width: 0;
+      height: 0;
+      border-left: 5px solid transparent;
+      border-right: 5px solid transparent;
+      border-top: 5px solid #cbd5e1;
+      transition: border-top-color 0.12s ease;
+    }
+    .map-pill::before {
+      content: '';
+      position: absolute;
+      left: 50%;
+      bottom: -3px;
+      transform: translateX(-50%);
+      width: 0;
+      height: 0;
+      border-left: 4px solid transparent;
+      border-right: 4px solid transparent;
+      border-top: 4px solid #ffffff;
+      z-index: 1;
+      transition: border-top-color 0.12s ease;
+    }
+    .map-pill-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 9999px;
+      flex-shrink: 0;
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.9);
+    }
+    .map-pill-name {
+      font-weight: 600;
+      max-width: 122px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .map-pill-price {
+      font-weight: 800;
+      color: #4338ca;
+      font-variant-numeric: tabular-nums;
+      padding-left: 4px;
+      border-left: 1px solid #e2e8f0;
+    }
+    .map-pill.is-fav {
+      border-color: #f59e0b;
+    }
+    .map-pill.is-fav::after {
+      border-top-color: #f59e0b;
+    }
+    .map-pill.is-tour {
+      border-color: #6366f1;
+    }
+    .map-pill.is-tour::after {
+      border-top-color: #6366f1;
+    }
+    .map-pill.is-applied {
+      border-color: #10b981;
+    }
+    .map-pill.is-applied::after {
+      border-top-color: #10b981;
+    }
+    .map-pill:hover,
+    .map-pill.is-hovered {
+      background: #0f172a;
+      color: #ffffff;
+      border-color: #0f172a;
+      transform: scale(1.06);
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.30);
+    }
+    .map-pill:hover::after,
+    .map-pill.is-hovered::after,
+    .map-pill:hover::before,
+    .map-pill.is-hovered::before {
+      border-top-color: #0f172a;
+    }
+    .map-pill:hover .map-pill-price,
+    .map-pill.is-hovered .map-pill-price {
+      color: #a5b4fc;
+      border-left-color: #334155;
+    }
+    .map-pill.is-selected {
+      background: #4f46e5;
+      color: #ffffff;
+      border-color: #312e81;
+      transform: scale(1.08);
+      box-shadow: 0 8px 22px rgba(79, 70, 229, 0.42);
+    }
+    .map-pill.is-selected::after,
+    .map-pill.is-selected::before {
+      border-top-color: #4f46e5;
+    }
+    .map-pill.is-selected .map-pill-price {
+      color: #eef2ff;
+      border-left-color: rgba(255, 255, 255, 0.32);
+    }
+    .leaflet-container {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: #e2e8f0;
+    }
+    .leaflet-popup-content-wrapper {
+      border-radius: 14px;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.2);
+      padding: 0;
+    }
+    .leaflet-popup-content {
+      margin: 12px 14px;
+    }
+    .leaflet-marker-icon.map-pill-wrap.is-front {
+      z-index: 1200 !important;
+    }
+    .leaflet-marker-icon.map-pill-wrap.is-hover-front {
+      z-index: 1100 !important;
+    }
   </style>
 </head>
 <body class="min-h-screen antialiased selection:bg-indigo-100 selection:text-indigo-800">
 
   <!-- Top Navigation Bar -->
-  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200">
+  <header id="site-header" class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
       <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <!-- Brand Title -->
@@ -299,10 +470,14 @@
 
       <!-- Result Count & View Toggle Bar -->
       <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
-        <div class="flex items-center gap-3">
+        <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
           <p class="text-xs sm:text-sm text-slate-600">
             Showing <span id="showing-count" class="font-bold text-slate-900">10</span> of <span id="total-count" class="font-semibold">10</span> buildings
           </p>
+          <span id="map-bounds-active-pill" class="hidden inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">
+            <span>Map area active</span>
+            <button type="button" onclick="clearMapBoundsFilter(true)" class="hover:text-indigo-950 font-bold leading-none" title="Clear map viewport filter" aria-label="Clear map viewport filter">×</button>
+          </span>
           <label class="inline-flex items-center gap-1.5 text-xs text-slate-500 cursor-pointer select-none">
             <input type="checkbox" id="hide-dismissed" onchange="applyFilters()" class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" checked />
             Hide dismissed
@@ -355,20 +530,24 @@
       </div>
     </section>
 
-    <!-- 3c. Interactive Google Map View -->
-    <section id="map-container" class="hidden bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden" aria-label="Interactive Google Map">
+    <!-- 3c. Interactive Map View (Priceline / Agoda style) -->
+    <section id="map-container" class="hidden bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden" aria-label="Interactive Map">
       <!-- Map Toolbar -->
       <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
-        <div class="flex items-center gap-2 flex-wrap">
-          <span id="map-mode-badge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-sky-50 text-sky-700 border border-sky-200">
-            <span class="w-1.5 h-1.5 rounded-full bg-sky-500"></span>
-            Google Maps Preview
+        <div class="flex items-center gap-2.5 flex-wrap">
+          <span id="map-mode-badge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+            Interactive Map (All Labels)
           </span>
-          <span class="text-xs text-slate-500">Click any building to focus on the map.</span>
+          <label class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-700 cursor-pointer select-none bg-white px-2.5 py-1 rounded-lg border border-slate-200 hover:border-indigo-300 transition-colors">
+            <input type="checkbox" id="map-auto-filter" checked onchange="toggleAutoFilterByMapBounds()" class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
+            Filter as map moves
+          </label>
+          <span class="text-xs text-slate-500 hidden sm:inline">Pan or zoom to narrow listings.</span>
         </div>
 
         <div class="flex items-center gap-2 flex-wrap">
-          <button id="map-fit-btn" onclick="fitMapToBuildings()" class="hidden px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-white text-slate-700 border border-slate-300 hover:bg-slate-100 transition-all">
+          <button id="map-fit-btn" onclick="fitMapToBuildings()" class="px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-white text-slate-700 border border-slate-300 hover:bg-slate-100 transition-all">
             Fit All Pins
           </button>
           <button id="map-overview-btn" onclick="focusCityOverview()" class="px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-white text-slate-700 border border-slate-300 hover:bg-slate-100 transition-all">
@@ -386,28 +565,51 @@
           <label for="gmaps-api-key-input" class="text-xs font-semibold text-indigo-900 shrink-0">Maps JavaScript API Key:</label>
           <input id="gmaps-api-key-input" type="password" placeholder="AIza... (saved only in your browser)" class="flex-1 px-3 py-1.5 text-xs bg-white border border-indigo-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
           <div class="flex items-center gap-1.5">
-            <button type="button" onclick="saveGoogleMapsApiKey()" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-indigo-600 text-white hover:bg-indigo-700">Save &amp; Enable All Pins</button>
-            <button type="button" onclick="clearGoogleMapsApiKey()" class="px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-white text-slate-600 border border-slate-300 hover:bg-slate-100">Clear</button>
+            <button type="button" onclick="saveGoogleMapsApiKey()" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-indigo-600 text-white hover:bg-indigo-700">Save &amp; Switch to Google Maps</button>
+            <button type="button" onclick="clearGoogleMapsApiKey()" class="px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-white text-slate-600 border border-slate-300 hover:bg-slate-100">Use Free Map</button>
           </div>
         </div>
         <p class="text-[11px] text-indigo-700/90 mt-1.5">
-          Without a key, Google Maps shows an interactive pin for the selected building. Add a restricted Maps JavaScript API key to display all filtered pins simultaneously with custom status colors and info windows.
+          Default mode uses an interactive Leaflet/CARTO map so all property names &amp; rents appear simultaneously and pan/zoom filters the list without needing an API key (Google's free embed iframe only supports a single pin and blocks viewport bounds). Add a restricted Maps JavaScript API key to switch to Google Maps tiles with the same labeled pills &amp; viewport filtering.
         </p>
       </div>
 
       <!-- Split Sidebar + Map -->
       <div class="grid grid-cols-1 lg:grid-cols-12">
-        <aside id="map-sidebar-list" class="lg:col-span-4 max-h-[300px] lg:max-h-[560px] overflow-y-auto divide-y divide-slate-100 border-b lg:border-b-0 lg:border-r border-slate-200 bg-white">
-          <!-- Populated dynamically -->
+        <aside class="lg:col-span-4 flex flex-col border-b lg:border-b-0 lg:border-r border-slate-200 bg-white">
+          <div id="map-sidebar-header" class="px-4 py-2 bg-slate-50/70 border-b border-slate-100 flex items-center justify-between gap-2 text-[11px]">
+            <span id="map-sidebar-count" class="font-semibold text-slate-600">0 buildings shown</span>
+            <button id="map-sidebar-clear-btn" type="button" onclick="clearMapBoundsFilter(true)" class="hidden font-semibold text-indigo-600 hover:text-indigo-800 hover:underline">Show all filtered</button>
+          </div>
+          <div id="map-sidebar-list" class="max-h-[300px] lg:max-h-[584px] overflow-y-auto divide-y divide-slate-100 flex-1">
+            <!-- Populated dynamically -->
+          </div>
         </aside>
 
         <div class="lg:col-span-8 flex flex-col">
-          <div class="relative w-full h-[420px] sm:h-[500px] lg:h-[500px] bg-slate-100">
+          <div class="relative w-full h-[460px] sm:h-[540px] lg:h-[560px] bg-slate-100">
+            <!-- Floating Viewport Status & Search This Area Pill -->
+            <div class="pointer-events-none absolute top-3 left-1/2 -translate-x-1/2 z-[750] flex items-center gap-2 max-w-[90%]">
+              <span id="map-viewport-badge" class="hidden pointer-events-auto inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-900/85 backdrop-blur-sm text-white text-xs font-semibold shadow-md whitespace-nowrap">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                <span id="map-viewport-badge-text">0 in view</span>
+              </span>
+              <button id="map-search-area-btn" type="button" onclick="applyCurrentMapBounds()" class="hidden pointer-events-auto inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-lg transition-all whitespace-nowrap">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
+                Search this area
+              </button>
+              <button id="map-clear-area-btn" type="button" onclick="clearMapBoundsFilter(true)" class="hidden pointer-events-auto inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/95 hover:bg-white text-slate-700 border border-slate-300 text-xs font-semibold shadow-md transition-all whitespace-nowrap">
+                Clear area
+              </button>
+            </div>
+
+            <!-- Interactive Map Engines -->
+            <div id="leaflet-map-canvas" class="w-full h-full"></div>
             <div id="google-map-canvas" class="hidden w-full h-full"></div>
             <iframe
               id="google-map-embed"
               title="Jersey City Apartment Location on Google Maps"
-              class="w-full h-full border-0"
+              class="hidden w-full h-full border-0"
               loading="lazy"
               referrerpolicy="no-referrer-when-downgrade"
               allowfullscreen
@@ -2463,10 +2665,26 @@
     let dataSourceMode = 'fallback'; // 'external' | 'imported' | 'localStorage' | 'fallback'
     let importedFileName = null;
     let lastFilteredBuildings = [];
+    let lastBaseFilteredBuildings = [];
     let selectedMapBuildingId = null;
+    let hoveredMapBuildingId = null;
+    let mapBoundsFilter = null; // { north, south, east, west } | null
+    let autoFilterByMapBounds = true;
+    let pendingMapBounds = null;
+    let hasUserMovedMap = false;
+    let ignoreNextMapMove = false;
+    let ignoreMapMoveTimer = null;
+    let activeMapEngine = 'none'; // 'leaflet' | 'gmaps' | 'embed' | 'none'
+    let leafletMap = null;
+    let leafletMarkers = new Map();
+    let leafletMarkerSignature = '';
+    let leafletScriptLoading = false;
+    let leafletLoadFailed = false;
     let googleMap = null;
     let googleInfoWindow = null;
     let googleMarkers = new Map();
+    let gmapsMarkerSignature = '';
+    let BuildingPillOverlayClass = null;
     let gmapsScriptLoading = false;
     let gmapsAuthFailed = false;
 
@@ -2474,10 +2692,77 @@
     // Initialization & External Data Loading
     // =========================================================================
     async function init() {
+      setupMobileScrollHeader();
       loadChecklist();
       renderNeighborhoodPills();
       updateRentSliderLabel();
       await loadDataFromSources(false);
+    }
+
+    function setupMobileScrollHeader() {
+      const header = document.getElementById('site-header');
+      if (!header) return;
+
+      const mobileQuery = window.matchMedia('(max-width: 639px)');
+      const SCROLL_THRESHOLD = 10;
+      let lastScrollY = Math.max(0, window.scrollY);
+      let ticking = false;
+
+      const showHeader = () => header.classList.remove('header-hidden');
+
+      const updateHeader = () => {
+        ticking = false;
+        const currentScrollY = Math.max(0, window.scrollY);
+
+        if (!mobileQuery.matches) {
+          showHeader();
+          lastScrollY = currentScrollY;
+          return;
+        }
+
+        const headerHeight = header.offsetHeight || 0;
+        const maxScrollY = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+
+        if (currentScrollY <= headerHeight) {
+          showHeader();
+          lastScrollY = currentScrollY;
+          return;
+        }
+
+        // Ignore elastic overscroll at the bottom edge
+        if (currentScrollY >= maxScrollY - 4) {
+          lastScrollY = currentScrollY;
+          return;
+        }
+
+        const delta = currentScrollY - lastScrollY;
+        if (Math.abs(delta) < SCROLL_THRESHOLD) return;
+
+        if (delta > 0) {
+          header.classList.add('header-hidden');
+        } else {
+          showHeader();
+        }
+        lastScrollY = currentScrollY;
+      };
+
+      const onScroll = () => {
+        if (!ticking) {
+          ticking = true;
+          window.requestAnimationFrame(updateHeader);
+        }
+      };
+
+      window.addEventListener('scroll', onScroll, { passive: true });
+      const handleMediaChange = (e) => {
+        if (!e.matches) showHeader();
+        lastScrollY = Math.max(0, window.scrollY);
+      };
+      if (mobileQuery.addEventListener) {
+        mobileQuery.addEventListener('change', handleMediaChange);
+      } else {
+        mobileQuery.addListener(handleMediaChange);
+      }
     }
 
     function loadChecklist() {
@@ -2826,7 +3111,12 @@
       mapEl.classList.toggle('hidden', mode !== 'map');
 
       if (mode === 'map') {
-        renderMapView(lastFilteredBuildings);
+        if (leafletMap) {
+          setTimeout(() => {
+            if (leafletMap) leafletMap.invalidateSize();
+          }, 60);
+        }
+        renderMapView(lastFilteredBuildings, lastBaseFilteredBuildings, { refit: !hasUserMovedMap && !mapBoundsFilter });
       }
     }
 
@@ -2846,8 +3136,11 @@
 
     function selectNeighborhood(n) {
       currentNeighborhood = n;
+      mapBoundsFilter = null;
+      pendingMapBounds = null;
+      hasUserMovedMap = false;
       renderNeighborhoodPills();
-      applyFilters();
+      applyFilters({ refitMap: true });
     }
 
     function updateRentSliderLabel() {
@@ -2857,6 +3150,9 @@
 
     function resetFilters() {
       currentNeighborhood = 'All';
+      mapBoundsFilter = null;
+      pendingMapBounds = null;
+      hasUserMovedMap = false;
       document.getElementById('search-input').value = '';
       document.getElementById('daycare-filter').value = 'All';
       document.getElementById('rent-slider').value = 8000;
@@ -2864,17 +3160,68 @@
       document.getElementById('hide-dismissed').checked = true;
       renderNeighborhoodPills();
       updateRentSliderLabel();
-      applyFilters();
+      applyFilters({ refitMap: true });
     }
 
-    function applyFilters() {
+    function isBuildingInBounds(b, bounds) {
+      if (!bounds || !hasCoords(b)) return false;
+      const inLat = b.lat >= bounds.south && b.lat <= bounds.north;
+      const inLng = bounds.west <= bounds.east
+        ? (b.lng >= bounds.west && b.lng <= bounds.east)
+        : (b.lng >= bounds.west || b.lng <= bounds.east);
+      return inLat && inLng;
+    }
+
+    function updateMapBoundsIndicators() {
+      const activePill = document.getElementById('map-bounds-active-pill');
+      const clearAreaBtn = document.getElementById('map-clear-area-btn');
+      const sidebarClearBtn = document.getElementById('map-sidebar-clear-btn');
+      const searchAreaBtn = document.getElementById('map-search-area-btn');
+      const viewportBadge = document.getElementById('map-viewport-badge');
+      const viewportBadgeText = document.getElementById('map-viewport-badge-text');
+      const sidebarCount = document.getElementById('map-sidebar-count');
+
+      const hasActiveBounds = Boolean(mapBoundsFilter);
+      if (activePill) activePill.classList.toggle('hidden', !hasActiveBounds);
+      if (clearAreaBtn) clearAreaBtn.classList.toggle('hidden', !hasActiveBounds || activeMapEngine === 'embed');
+      if (sidebarClearBtn) sidebarClearBtn.classList.toggle('hidden', !hasActiveBounds);
+      if (searchAreaBtn) {
+        const showSearchBtn = !autoFilterByMapBounds && Boolean(pendingMapBounds) && activeMapEngine !== 'embed';
+        searchAreaBtn.classList.toggle('hidden', !showSearchBtn);
+      }
+
+      const shown = lastFilteredBuildings.length;
+      const totalBase = lastBaseFilteredBuildings.length;
+      if (sidebarCount) {
+        sidebarCount.textContent = hasActiveBounds
+          ? `${shown} of ${totalBase} in map area`
+          : `${shown} building${shown === 1 ? '' : 's'} shown`;
+      }
+      if (viewportBadge && viewportBadgeText) {
+        const showBadge = activeMapEngine !== 'embed';
+        viewportBadge.classList.toggle('hidden', !showBadge);
+        viewportBadgeText.textContent = hasActiveBounds
+          ? `${shown} of ${totalBase} in map area`
+          : `${shown} properties • zoom/pan to filter`;
+      }
+    }
+
+    function applyFilters(options = {}) {
+      const { fromMapMove = false, refitMap = false } = options || {};
       const search = document.getElementById('search-input').value.trim().toLowerCase();
       const daycare = document.getElementById('daycare-filter').value;
       const maxRent = Number(document.getElementById('rent-slider').value);
       const sortBy = document.getElementById('sort-select').value;
       const hideDismissed = document.getElementById('hide-dismissed').checked;
 
-      let filtered = buildings.filter(b => {
+      const sortComparator = (a, b) => {
+        if (sortBy === 'price-asc') return a.rentMin - b.rentMin;
+        if (sortBy === 'size-desc') return b.sizeMaxM2 - a.sizeMaxM2;
+        if (sortBy === 'walk-asc') return getMinWalk(a) - getMinWalk(b);
+        return 0;
+      };
+
+      const baseFiltered = buildings.filter(b => {
         if (hideDismissed && b.status === 'Dismissed') return false;
         if (currentNeighborhood !== 'All' && b.neighborhood !== currentNeighborhood) return false;
         if (maxRent < 8000 && b.rentMin > maxRent) return false;
@@ -2892,31 +3239,33 @@
           if (!hay.includes(search)) return false;
         }
         return true;
-      });
+      }).sort(sortComparator);
 
-      // Sorting
-      filtered.sort((a, b) => {
-        if (sortBy === 'price-asc') return a.rentMin - b.rentMin;
-        if (sortBy === 'size-desc') return b.sizeMaxM2 - a.sizeMaxM2;
-        if (sortBy === 'walk-asc') return getMinWalk(a) - getMinWalk(b);
-        return 0;
-      });
+      const filtered = mapBoundsFilter
+        ? baseFiltered.filter(b => isBuildingInBounds(b, mapBoundsFilter))
+        : baseFiltered;
 
       document.getElementById('showing-count').textContent = filtered.length;
       document.getElementById('total-count').textContent = buildings.length;
+      lastBaseFilteredBuildings = baseFiltered;
       lastFilteredBuildings = filtered;
+      updateMapBoundsIndicators();
 
       const emptyEl = document.getElementById('empty-state');
       if (filtered.length === 0) {
-        emptyEl.classList.remove('hidden');
+        emptyEl.classList.toggle('hidden', currentViewMode === 'map');
         document.getElementById('cards-container').innerHTML = '';
         document.getElementById('table-body').innerHTML = '';
-        if (currentViewMode === 'map') renderMapView([]);
+        if (currentViewMode === 'map') {
+          renderMapView([], baseFiltered, { fromMapMove, refit: refitMap });
+        }
       } else {
         emptyEl.classList.add('hidden');
         renderCards(filtered);
         renderTable(filtered);
-        if (currentViewMode === 'map') renderMapView(filtered);
+        if (currentViewMode === 'map') {
+          renderMapView(filtered, baseFiltered, { fromMapMove, refit: refitMap });
+        }
       }
     }
 
@@ -3153,7 +3502,8 @@
     }
 
     // =========================================================================
-    // Interactive Google Maps View (JS API multi-pin + zero-key Embed fallback)
+    // Interactive Priceline / Agoda Style Map View
+    // (Leaflet zero-key multi-pin + Google Maps JS API OverlayView + Embed fallback)
     // =========================================================================
     function escapeHtml(str) {
       return String(str ?? '')
@@ -3181,11 +3531,28 @@
       return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(getMapQuery(b))}`;
     }
 
-    function getSavedGoogleMapsApiKey() {
-      try {
-        return (localStorage.getItem(GMAPS_KEY_STORAGE) || DEFAULT_GOOGLE_MAPS_API_KEY || '').trim();
-      } catch (e) {
-        return DEFAULT_GOOGLE_MAPS_API_KEY || '';
+    function getMapShortName(name) {
+      const cleaned = String(name || '')
+        .replace(/\s*\([^)]*\)\s*/g, ' ')
+        .replace(/\bSquare\b/gi, 'Sq')
+        .replace(/\bStreet\b/gi, 'St')
+        .replace(/\bAvenue\b/gi, 'Ave')
+        .replace(/\bBoulevard\b/gi, 'Blvd')
+        .replace(/\bNorth\b/gi, 'N')
+        .replace(/\bSouth\b/gi, 'S')
+        .replace(/\bEast\b/gi, 'E')
+        .replace(/\bWest\b/gi, 'W')
+        .replace(/\s+/g, ' ')
+        .trim();
+      return cleaned.length > 20 ? cleaned.slice(0, 19).trim() + '…' : cleaned;
+    }
+
+    function getStatusPillClass(status) {
+      switch (status) {
+        case 'Favorite': return 'is-fav';
+        case 'Tour Scheduled': return 'is-tour';
+        case 'Applied': return 'is-applied';
+        default: return '';
       }
     }
 
@@ -3196,6 +3563,142 @@
         case 'Applied': return '#10b981';
         case 'Dismissed': return '#64748b';
         default: return '#0284c7';
+      }
+    }
+
+    function getBasePinZIndex(b) {
+      if (b.status === 'Favorite') return 200;
+      if (b.status === 'Tour Scheduled') return 150;
+      if (b.status === 'Applied') return 120;
+      if (b.status === 'Dismissed') return 10;
+      return 50;
+    }
+
+    function buildMapPillHtml(b, isSelected = false, isHovered = false) {
+      const shortName = getMapShortName(b.name);
+      const priceLabel = fmtCurrency(b.rentMin);
+      const statusCls = getStatusPillClass(b.status);
+      const stateCls = `${isSelected ? 'is-selected' : ''} ${isHovered ? 'is-hovered' : ''}`.trim();
+      return `<div class="map-pill-anchor"><div class="map-pill ${statusCls} ${stateCls}" data-building-id="${escapeHtml(b.id)}" title="${escapeHtml(b.name)} • ${escapeHtml(priceLabel)}/mo (${escapeHtml(b.status)})"><span class="map-pill-dot" style="background:${getStatusPinColor(b.status)}"></span><span class="map-pill-name">${escapeHtml(shortName)}</span><span class="map-pill-price">${escapeHtml(priceLabel)}</span></div></div>`;
+    }
+
+    function buildMapPopupHtml(b) {
+      const nearest = getNearestDaycare(b);
+      const rentRange = b.rentMin === b.rentMax
+        ? `${fmtCurrency(b.rentMin)}+`
+        : `${fmtCurrency(b.rentMin)}–${fmtCurrency(b.rentMax)}`;
+      const photoTag = b.imageUrl
+        ? `<img src="${escapeHtml(b.imageUrl)}" alt="${escapeHtml(b.name)} exterior" referrerpolicy="no-referrer" style="width:68px;height:52px;object-fit:cover;border-radius:8px;flex-shrink:0;border:1px solid #e2e8f0;" onerror="this.style.display='none'" />`
+        : '';
+      return `
+        <div style="font-family:Inter,system-ui,sans-serif;max-width:290px;line-height:1.4;color:#0f172a;display:flex;gap:10px;align-items:flex-start;">
+          ${photoTag}
+          <div style="min-width:0;">
+            <div style="font-weight:700;font-size:13px;">${escapeHtml(b.name)}</div>
+            <div style="font-size:11px;color:#475569;margin-bottom:4px;">${escapeHtml(b.address)}</div>
+            <div style="font-size:12px;font-weight:600;color:#4338ca;">${escapeHtml(rentRange)}/mo • ${escapeHtml(fmtSizeRange(b))}</div>
+            <div style="font-size:11px;color:#0369a1;margin-top:2px;">${escapeHtml(nearest.name)} ~${nearest.walkMin} min (${escapeHtml(fmtDistance(nearest.distM))})</div>
+            <div style="margin-top:6px;display:flex;gap:10px;font-size:11px;font-weight:600;">
+              <a href="${escapeHtml(getGoogleMapsUrl(b))}" target="_blank" rel="noopener noreferrer" style="color:#4f46e5;text-decoration:underline;">Google Maps</a>
+              <a href="${escapeHtml(getGoogleMapsDirectionsUrl(b))}" target="_blank" rel="noopener noreferrer" style="color:#0f172a;text-decoration:underline;">Directions</a>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function markProgrammaticMapMove() {
+      ignoreNextMapMove = true;
+      if (ignoreMapMoveTimer) clearTimeout(ignoreMapMoveTimer);
+      ignoreMapMoveTimer = setTimeout(() => {
+        ignoreNextMapMove = false;
+        ignoreMapMoveTimer = null;
+      }, 650);
+    }
+
+    function getActiveMapBounds() {
+      if (activeMapEngine === 'gmaps' && googleMap && typeof googleMap.getBounds === 'function') {
+        const gb = googleMap.getBounds();
+        if (!gb) return null;
+        const ne = gb.getNorthEast();
+        const sw = gb.getSouthWest();
+        if (!ne || !sw) return null;
+        return { north: ne.lat(), south: sw.lat(), east: ne.lng(), west: sw.lng() };
+      }
+      if (activeMapEngine === 'leaflet' && leafletMap && typeof leafletMap.getBounds === 'function') {
+        const lb = leafletMap.getBounds();
+        if (!lb) return null;
+        return {
+          north: lb.getNorth(),
+          south: lb.getSouth(),
+          east: lb.getEast(),
+          west: lb.getWest()
+        };
+      }
+      return null;
+    }
+
+    function handleMapViewportChange() {
+      if (ignoreNextMapMove) {
+        ignoreNextMapMove = false;
+        if (ignoreMapMoveTimer) {
+          clearTimeout(ignoreMapMoveTimer);
+          ignoreMapMoveTimer = null;
+        }
+        return;
+      }
+      const bounds = getActiveMapBounds();
+      if (!bounds) return;
+
+      hasUserMovedMap = true;
+      if (autoFilterByMapBounds) {
+        mapBoundsFilter = bounds;
+        pendingMapBounds = null;
+        applyFilters({ fromMapMove: true });
+      } else {
+        pendingMapBounds = bounds;
+        updateMapBoundsIndicators();
+      }
+    }
+
+    function toggleAutoFilterByMapBounds() {
+      const cb = document.getElementById('map-auto-filter');
+      autoFilterByMapBounds = cb ? cb.checked : true;
+      if (autoFilterByMapBounds && (pendingMapBounds || hasUserMovedMap)) {
+        const nextBounds = pendingMapBounds || getActiveMapBounds();
+        if (nextBounds) {
+          mapBoundsFilter = nextBounds;
+          pendingMapBounds = null;
+          applyFilters({ fromMapMove: true });
+          showToast('Filtering listings to visible map area');
+          return;
+        }
+      }
+      updateMapBoundsIndicators();
+    }
+
+    function applyCurrentMapBounds() {
+      const bounds = pendingMapBounds || getActiveMapBounds();
+      if (!bounds) return;
+      mapBoundsFilter = bounds;
+      pendingMapBounds = null;
+      hasUserMovedMap = true;
+      applyFilters({ fromMapMove: true });
+      showToast(`${lastFilteredBuildings.length} building${lastFilteredBuildings.length === 1 ? '' : 's'} in map area`);
+    }
+
+    function clearMapBoundsFilter(refit = false) {
+      mapBoundsFilter = null;
+      pendingMapBounds = null;
+      hasUserMovedMap = false;
+      applyFilters({ refitMap: refit });
+    }
+
+    function getSavedGoogleMapsApiKey() {
+      try {
+        return (localStorage.getItem(GMAPS_KEY_STORAGE) || DEFAULT_GOOGLE_MAPS_API_KEY || '').trim();
+      } catch (e) {
+        return DEFAULT_GOOGLE_MAPS_API_KEY || '';
       }
     }
 
@@ -3212,14 +3715,14 @@
     function saveGoogleMapsApiKey() {
       const key = document.getElementById('gmaps-api-key-input').value.trim();
       if (!key) {
-        showToast('Enter a Google Maps API key or click Clear');
+        showToast('Enter a Google Maps API key or click Use Free Map');
         return;
       }
       try { localStorage.setItem(GMAPS_KEY_STORAGE, key); } catch (e) {}
       gmapsAuthFailed = false;
       document.getElementById('map-key-panel').classList.add('hidden');
-      showToast('Google Maps key saved — loading interactive pins');
-      renderMapView(lastFilteredBuildings);
+      showToast('Google Maps key saved — loading labeled pins');
+      renderMapView(lastFilteredBuildings, lastBaseFilteredBuildings, { refit: true });
     }
 
     function clearGoogleMapsApiKey() {
@@ -3227,30 +3730,84 @@
       document.getElementById('gmaps-api-key-input').value = '';
       gmapsAuthFailed = false;
       document.getElementById('map-key-panel').classList.add('hidden');
-      showToast('Cleared Google Maps key — switched to preview mode');
-      renderMapView(lastFilteredBuildings);
+      showToast('Switched to free interactive map (all labels)');
+      renderMapView(lastFilteredBuildings, lastBaseFilteredBuildings, { refit: true });
     }
 
     function updateMapModeBadge(mode) {
+      activeMapEngine = mode;
       const badge = document.getElementById('map-mode-badge');
       const fitBtn = document.getElementById('map-fit-btn');
       const overviewBtn = document.getElementById('map-overview-btn');
-      if (mode === 'js-api') {
+      const autoLabel = document.getElementById('map-auto-filter')?.closest('label');
+
+      if (mode === 'gmaps') {
         badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200';
-        badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>Google Maps (All Pins)';
+        badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>Google Maps (All Labels)';
         fitBtn.classList.remove('hidden');
-        overviewBtn.classList.add('hidden');
+        overviewBtn.classList.remove('hidden');
+        if (autoLabel) autoLabel.classList.remove('hidden');
+      } else if (mode === 'leaflet') {
+        badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200';
+        badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>Interactive Map (All Labels)';
+        fitBtn.classList.remove('hidden');
+        overviewBtn.classList.remove('hidden');
+        if (autoLabel) autoLabel.classList.remove('hidden');
       } else {
         badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-sky-50 text-sky-700 border border-sky-200';
-        badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-sky-500"></span>Google Maps Preview';
+        badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-sky-500"></span>Google Maps Preview (1 Pin)';
         fitBtn.classList.add('hidden');
         overviewBtn.classList.remove('hidden');
+        if (autoLabel) autoLabel.classList.add('hidden');
       }
+      updateMapBoundsIndicators();
+    }
+
+    function ensureLeafletLoaded() {
+      if (window.L && typeof window.L.map === 'function') {
+        initOrSyncLeafletMap(lastBaseFilteredBuildings, { refit: !hasUserMovedMap && !mapBoundsFilter });
+        return;
+      }
+      if (leafletScriptLoading || leafletLoadFailed) return;
+      leafletScriptLoading = true;
+
+      const tryLoad = (urls, idx) => {
+        if (idx >= urls.length) {
+          leafletScriptLoading = false;
+          leafletLoadFailed = true;
+          showToast('Interactive map library unavailable offline — using Google preview');
+          renderMapEmbed(lastFilteredBuildings);
+          return;
+        }
+        const s = document.createElement('script');
+        s.src = urls[idx];
+        s.async = true;
+        s.crossOrigin = '';
+        s.onload = () => {
+          leafletScriptLoading = false;
+          if (window.L && typeof window.L.map === 'function') {
+            if (currentViewMode === 'map' && !(getSavedGoogleMapsApiKey() && !gmapsAuthFailed)) {
+              initOrSyncLeafletMap(lastBaseFilteredBuildings, { refit: true });
+            }
+          } else {
+            tryLoad(urls, idx + 1);
+          }
+        };
+        s.onerror = () => {
+          tryLoad(urls, idx + 1);
+        };
+        document.head.appendChild(s);
+      };
+
+      tryLoad([
+        'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js',
+        'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js'
+      ], 0);
     }
 
     function ensureGoogleMapsLoaded(apiKey) {
       if (window.google && window.google.maps) {
-        initOrSyncGoogleMap(lastFilteredBuildings);
+        initOrSyncGoogleMap(lastBaseFilteredBuildings, { refit: !hasUserMovedMap && !mapBoundsFilter });
         return;
       }
       if (gmapsScriptLoading) return;
@@ -3259,14 +3816,14 @@
       window.gm_authFailure = () => {
         gmapsAuthFailed = true;
         gmapsScriptLoading = false;
-        showToast('Google Maps key rejected — falling back to preview embed');
-        renderMapEmbed(lastFilteredBuildings);
+        showToast('Google Maps key rejected — switching to free interactive map');
+        renderMapView(lastFilteredBuildings, lastBaseFilteredBuildings, { refit: true });
       };
 
       window.__initJcGoogleMap = () => {
         gmapsScriptLoading = false;
-        if (!gmapsAuthFailed) {
-          initOrSyncGoogleMap(lastFilteredBuildings);
+        if (!gmapsAuthFailed && currentViewMode === 'map') {
+          initOrSyncGoogleMap(lastBaseFilteredBuildings, { refit: true });
         }
       };
 
@@ -3277,40 +3834,62 @@
       s.onerror = () => {
         gmapsScriptLoading = false;
         gmapsAuthFailed = true;
-        showToast('Could not load Google Maps JS API — using preview embed');
-        renderMapEmbed(lastFilteredBuildings);
+        showToast('Could not load Google Maps JS API — using free interactive map');
+        renderMapView(lastFilteredBuildings, lastBaseFilteredBuildings, { refit: true });
       };
       document.head.appendChild(s);
     }
 
-    function renderMapView(list) {
-      const safeList = Array.isArray(list) ? list : [];
-      if (safeList.length > 0 && !safeList.some(b => b.id === selectedMapBuildingId)) {
-        selectedMapBuildingId = safeList[0].id;
-      } else if (safeList.length === 0) {
+    function renderMapView(visibleList, baseList, options = {}) {
+      const safeVisible = Array.isArray(visibleList) ? visibleList : [];
+      const safeBase = Array.isArray(baseList) ? baseList : safeVisible;
+      const { fromMapMove = false, refit = false } = options || {};
+
+      if (safeVisible.length > 0 && !safeVisible.some(b => b.id === selectedMapBuildingId)) {
+        selectedMapBuildingId = fromMapMove ? null : safeVisible[0].id;
+      } else if (safeVisible.length === 0) {
         selectedMapBuildingId = null;
       }
 
-      renderMapSidebar(safeList);
-      renderMapSelectedBar(safeList.find(b => b.id === selectedMapBuildingId) || null);
+      renderMapSidebar(safeVisible, safeBase.length);
+      renderMapSelectedBar(safeVisible.find(b => b.id === selectedMapBuildingId) || null);
 
       const apiKey = getSavedGoogleMapsApiKey();
       if (apiKey && !gmapsAuthFailed) {
         if (window.google && window.google.maps) {
-          initOrSyncGoogleMap(safeList);
+          initOrSyncGoogleMap(safeBase, { refit: refit && !fromMapMove, fromMapMove });
+        } else if (window.L && typeof window.L.map === 'function' && !leafletLoadFailed) {
+          initOrSyncLeafletMap(safeBase, { refit: refit && !fromMapMove, fromMapMove });
+          ensureGoogleMapsLoaded(apiKey);
         } else {
-          renderMapEmbed(safeList);
+          renderMapEmbed(safeVisible);
           ensureGoogleMapsLoaded(apiKey);
         }
+      } else if (window.L && typeof window.L.map === 'function' && !leafletLoadFailed) {
+        initOrSyncLeafletMap(safeBase, { refit: refit && !fromMapMove, fromMapMove });
+      } else if (!leafletLoadFailed) {
+        renderMapEmbed(safeVisible);
+        ensureLeafletLoaded();
       } else {
-        renderMapEmbed(safeList);
+        renderMapEmbed(safeVisible);
       }
+      updateMapBoundsIndicators();
     }
 
-    function renderMapSidebar(list) {
+    function renderMapSidebar(list, totalBaseCount = list.length) {
       const sidebar = document.getElementById('map-sidebar-list');
       if (!list.length) {
-        sidebar.innerHTML = '<div class="p-6 text-center text-xs text-slate-500">No buildings match your current filters.</div>';
+        if (mapBoundsFilter && totalBaseCount > 0) {
+          sidebar.innerHTML = `
+            <div class="p-6 text-center space-y-2.5">
+              <p class="text-xs font-semibold text-slate-700">No buildings in this map area.</p>
+              <p class="text-[11px] text-slate-500">Zoom out, pan back toward Jersey City / Hoboken, or reset the map viewport.</p>
+              <button type="button" onclick="clearMapBoundsFilter(true)" class="px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-semibold hover:bg-indigo-700">Show all ${totalBaseCount} filtered</button>
+            </div>
+          `;
+        } else {
+          sidebar.innerHTML = '<div class="p-6 text-center text-xs text-slate-500">No buildings match your current filters.</div>';
+        }
         return;
       }
       sidebar.innerHTML = list.map(b => {
@@ -3321,7 +3900,7 @@
           ? `${fmtCurrency(b.rentMin)}+`
           : `${fmtCurrency(b.rentMin)}–${fmtCurrency(b.rentMax)}`;
         return `
-          <button type="button" onclick="selectMapBuilding('${escapeHtml(b.id)}')" class="w-full text-left px-4 py-3 transition-colors ${isSelected ? 'bg-indigo-50/80 border-l-4 border-l-indigo-600' : 'hover:bg-slate-50 border-l-4 border-l-transparent'}">
+          <button type="button" data-sidebar-id="${escapeHtml(b.id)}" onclick="selectMapBuilding('${escapeHtml(b.id)}')" onmouseenter="hoverMapBuilding('${escapeHtml(b.id)}')" onmouseleave="hoverMapBuilding(null)" class="w-full text-left px-4 py-3 transition-colors ${isSelected ? 'bg-indigo-50/80 border-l-4 border-l-indigo-600' : 'hover:bg-slate-50 border-l-4 border-l-transparent'}">
             <div class="flex items-start gap-2.5">
               ${renderBuildingPhoto(b, 'w-11 h-11 rounded-lg', false)}
               <div class="min-w-0 flex-1">
@@ -3338,10 +3917,19 @@
       }).join('');
     }
 
+    function scrollSidebarToBuilding(id) {
+      const sidebar = document.getElementById('map-sidebar-list');
+      if (!sidebar || !id || typeof sidebar.querySelectorAll !== 'function') return;
+      const el = Array.from(sidebar.querySelectorAll('[data-sidebar-id]')).find(node => node.getAttribute('data-sidebar-id') === id);
+      if (el && typeof el.scrollIntoView === 'function') {
+        el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    }
+
     function renderMapSelectedBar(b) {
       const bar = document.getElementById('map-selected-bar');
       if (!b) {
-        bar.innerHTML = '<span class="text-slate-500">Select a building from the list to view details and directions.</span>';
+        bar.innerHTML = '<span class="text-slate-500">Click any property pill on the map or list to view details and directions.</span>';
         return;
       }
       const nearest = getNearestDaycare(b);
@@ -3362,148 +3950,400 @@
 
     function renderMapEmbed(list) {
       updateMapModeBadge('embed');
+      const leafletEl = document.getElementById('leaflet-map-canvas');
       const canvasEl = document.getElementById('google-map-canvas');
       const iframeEl = document.getElementById('google-map-embed');
+      if (leafletEl) leafletEl.classList.add('hidden');
       canvasEl.classList.add('hidden');
       iframeEl.classList.remove('hidden');
 
       const selected = list.find(b => b.id === selectedMapBuildingId);
       const query = selected ? getMapQuery(selected) : 'Jersey City Waterfront, NJ';
-      const zoom = selected ? 16 : 14;
+      const zoom = selected ? 16 : 13;
       const nextSrc = `https://maps.google.com/maps?q=${encodeURIComponent(query)}&z=${zoom}&output=embed`;
       if (iframeEl.getAttribute('src') !== nextSrc) {
         iframeEl.setAttribute('src', nextSrc);
       }
     }
 
-    function focusCityOverview() {
-      selectedMapBuildingId = null;
-      renderMapSidebar(lastFilteredBuildings);
-      renderMapSelectedBar(null);
-      const iframeEl = document.getElementById('google-map-embed');
-      iframeEl.setAttribute('src', 'https://maps.google.com/maps?q=40.7195,-74.0385&z=14&output=embed');
+    function syncAllPillStates() {
+      const baseMap = new Map(lastBaseFilteredBuildings.map(b => [b.id, b]));
+      if (activeMapEngine === 'leaflet') {
+        leafletMarkers.forEach((marker, mId) => {
+          const item = baseMap.get(mId);
+          if (!item) return;
+          const isSelected = mId === selectedMapBuildingId;
+          const isHovered = mId === hoveredMapBuildingId;
+          marker.setIcon(L.divIcon({
+            className: `map-pill-wrap ${isSelected ? 'is-front' : ''} ${isHovered ? 'is-hover-front' : ''}`.trim(),
+            html: buildMapPillHtml(item, isSelected, isHovered),
+            iconSize: [0, 0],
+            iconAnchor: [0, 0]
+          }));
+          if (typeof marker.setZIndexOffset === 'function') {
+            marker.setZIndexOffset(isSelected ? 2000 : isHovered ? 1500 : getBasePinZIndex(item));
+          }
+        });
+      } else if (activeMapEngine === 'gmaps') {
+        googleMarkers.forEach((overlay, mId) => {
+          if (typeof overlay.updateState === 'function') {
+            overlay.updateState(mId === selectedMapBuildingId, mId === hoveredMapBuildingId);
+          }
+        });
+      }
     }
 
-    function initOrSyncGoogleMap(list) {
-      updateMapModeBadge('js-api');
+    function hoverMapBuilding(id) {
+      if (hoveredMapBuildingId === id) return;
+      hoveredMapBuildingId = id;
+      syncAllPillStates();
+    }
+
+    function getMarkerSignature(list) {
+      return list.filter(hasCoords).map(b => `${b.id}:${b.lat},${b.lng}:${b.rentMin}-${b.rentMax}:${b.status}:${b.name}:${currentUnit}`).join('|');
+    }
+
+    // -------------------------------------------------------------------------
+    // Engine 1: Leaflet Interactive Map (Zero-Key Priceline / Agoda Mode)
+    // -------------------------------------------------------------------------
+    function initOrSyncLeafletMap(list, options = {}) {
+      const { refit = false } = options || {};
+      updateMapModeBadge('leaflet');
+      const leafletEl = document.getElementById('leaflet-map-canvas');
+      const gmapsEl = document.getElementById('google-map-canvas');
+      const iframeEl = document.getElementById('google-map-embed');
+      if (gmapsEl) gmapsEl.classList.add('hidden');
+      if (iframeEl) iframeEl.classList.add('hidden');
+      if (leafletEl) leafletEl.classList.remove('hidden');
+
+      if (!leafletMap) {
+        leafletMap = L.map(leafletEl, {
+          center: [40.7315, -74.0360],
+          zoom: 13,
+          zoomControl: true,
+          scrollWheelZoom: true
+        });
+        const cartoLayer = L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+          attribution: '&copy; OpenStreetMap &copy; CARTO',
+          subdomains: 'abcd',
+          maxZoom: 20
+        });
+        cartoLayer.on('tileerror', () => {
+          if (!leafletMap._osmFallbackAdded) {
+            leafletMap._osmFallbackAdded = true;
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+              attribution: '&copy; OpenStreetMap contributors',
+              maxZoom: 19
+            }).addTo(leafletMap);
+          }
+        });
+        cartoLayer.addTo(leafletMap);
+
+        leafletMap.on('dragstart', () => {
+          ignoreNextMapMove = false;
+          if (ignoreMapMoveTimer) {
+            clearTimeout(ignoreMapMoveTimer);
+            ignoreMapMoveTimer = null;
+          }
+        });
+        leafletMap.on('moveend', () => handleMapViewportChange());
+      }
+
+      const nextSig = getMarkerSignature(list);
+      if (nextSig !== leafletMarkerSignature || leafletMarkers.size === 0) {
+        // Clear previous markers only when filtered set or marker metadata changed
+        leafletMarkers.forEach(marker => {
+          if (marker && typeof marker.remove === 'function') marker.remove();
+          else if (leafletMap && typeof leafletMap.removeLayer === 'function') leafletMap.removeLayer(marker);
+        });
+        leafletMarkers.clear();
+
+        list.forEach(b => {
+          if (!hasCoords(b)) return;
+          const isSelected = b.id === selectedMapBuildingId;
+          const isHovered = b.id === hoveredMapBuildingId;
+          const icon = L.divIcon({
+            className: `map-pill-wrap ${isSelected ? 'is-front' : ''} ${isHovered ? 'is-hover-front' : ''}`.trim(),
+            html: buildMapPillHtml(b, isSelected, isHovered),
+            iconSize: [0, 0],
+            iconAnchor: [0, 0]
+          });
+          const marker = L.marker([b.lat, b.lng], {
+            icon,
+            zIndexOffset: isSelected ? 2000 : isHovered ? 1500 : getBasePinZIndex(b)
+          }).addTo(leafletMap);
+
+          if (typeof marker.bindPopup === 'function') {
+            marker.bindPopup(buildMapPopupHtml(b), { offset: [0, -34], maxWidth: 300, closeButton: true });
+          }
+          marker.on('click', () => selectMapBuilding(b.id, true));
+          marker.on('mouseover', () => hoverMapBuilding(b.id));
+          marker.on('mouseout', () => hoverMapBuilding(null));
+          leafletMarkers.set(b.id, marker);
+        });
+        leafletMarkerSignature = nextSig;
+      } else {
+        syncAllPillStates();
+      }
+
+      if (refit || (!hasUserMovedMap && !mapBoundsFilter && list.length > 0)) {
+        fitMapToBuildings(false);
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // Engine 2: Google Maps JS API with Custom OverlayView Property Pills
+    // -------------------------------------------------------------------------
+    function getBuildingPillOverlayClass() {
+      if (BuildingPillOverlayClass || !window.google || !window.google.maps || !window.google.maps.OverlayView) {
+        return BuildingPillOverlayClass;
+      }
+      BuildingPillOverlayClass = class extends google.maps.OverlayView {
+        constructor(building, onClick, onHover) {
+          super();
+          this.building = building;
+          this.position = new google.maps.LatLng(building.lat, building.lng);
+          this.onClick = onClick;
+          this.onHover = onHover;
+          this.isSelected = building.id === selectedMapBuildingId;
+          this.isHovered = building.id === hoveredMapBuildingId;
+          this.div = null;
+        }
+        getPosition() {
+          return this.position;
+        }
+        onAdd() {
+          const el = document.createElement('div');
+          el.style.position = 'absolute';
+          el.style.cursor = 'pointer';
+          el.innerHTML = buildMapPillHtml(this.building, this.isSelected, this.isHovered);
+          el.style.zIndex = String(this.isSelected ? 2000 : this.isHovered ? 1500 : getBasePinZIndex(this.building));
+          if (typeof google.maps.OverlayView.preventMapHitsFrom === 'function') {
+            google.maps.OverlayView.preventMapHitsFrom(el);
+          }
+          el.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (this.onClick) this.onClick(this.building.id);
+          });
+          el.addEventListener('mouseenter', () => {
+            if (this.onHover) this.onHover(this.building.id);
+          });
+          el.addEventListener('mouseleave', () => {
+            if (this.onHover) this.onHover(null);
+          });
+          this.div = el;
+          const panes = this.getPanes();
+          if (panes && panes.overlayMouseTarget) {
+            panes.overlayMouseTarget.appendChild(el);
+          }
+        }
+        draw() {
+          if (!this.div) return;
+          const projection = this.getProjection();
+          if (!projection) return;
+          const point = projection.fromLatLngToDivPixel(this.position);
+          if (!point) return;
+          this.div.style.left = `${point.x}px`;
+          this.div.style.top = `${point.y}px`;
+        }
+        updateState(isSelected, isHovered) {
+          this.isSelected = isSelected;
+          this.isHovered = isHovered;
+          if (!this.div) return;
+          const pill = this.div.querySelector('.map-pill');
+          if (pill) {
+            pill.classList.toggle('is-selected', isSelected);
+            pill.classList.toggle('is-hovered', isHovered);
+          }
+          this.div.style.zIndex = String(isSelected ? 2000 : isHovered ? 1500 : getBasePinZIndex(this.building));
+        }
+        onRemove() {
+          if (this.div && this.div.parentNode) {
+            this.div.parentNode.removeChild(this.div);
+          }
+          this.div = null;
+        }
+      };
+      return BuildingPillOverlayClass;
+    }
+
+    function initOrSyncGoogleMap(list, options = {}) {
+      const { refit = false } = options || {};
+      updateMapModeBadge('gmaps');
+      const leafletEl = document.getElementById('leaflet-map-canvas');
       const canvasEl = document.getElementById('google-map-canvas');
       const iframeEl = document.getElementById('google-map-embed');
-      iframeEl.classList.add('hidden');
+      if (leafletEl) leafletEl.classList.add('hidden');
+      if (iframeEl) iframeEl.classList.add('hidden');
       canvasEl.classList.remove('hidden');
 
       if (!googleMap) {
         googleMap = new google.maps.Map(canvasEl, {
-          center: { lat: 40.7195, lng: -74.0385 },
-          zoom: 14,
+          center: { lat: 40.7315, lng: -74.0360 },
+          zoom: 13,
           mapTypeControl: false,
           streetViewControl: false,
-          fullscreenControl: true
+          fullscreenControl: true,
+          gestureHandling: 'greedy'
         });
         googleInfoWindow = new google.maps.InfoWindow();
-      }
-
-      // Clear previous markers
-      googleMarkers.forEach(marker => marker.setMap(null));
-      googleMarkers.clear();
-
-      list.forEach(b => {
-        if (!hasCoords(b)) return;
-        const marker = new google.maps.Marker({
-          position: { lat: b.lat, lng: b.lng },
-          map: googleMap,
-          title: b.name,
-          icon: {
-            path: google.maps.SymbolPath.CIRCLE,
-            scale: b.id === selectedMapBuildingId ? 11 : 9,
-            fillColor: getStatusPinColor(b.status),
-            fillOpacity: 0.95,
-            strokeColor: '#ffffff',
-            strokeWeight: 2.5
+        googleMap.addListener('dragstart', () => {
+          ignoreNextMapMove = false;
+          if (ignoreMapMoveTimer) {
+            clearTimeout(ignoreMapMoveTimer);
+            ignoreMapMoveTimer = null;
           }
         });
-        marker.addListener('click', () => {
-          selectMapBuilding(b.id, true);
-        });
-        googleMarkers.set(b.id, marker);
-      });
+        googleMap.addListener('idle', () => handleMapViewportChange());
+      }
 
-      fitMapToBuildings();
-      if (selectedMapBuildingId && googleMarkers.has(selectedMapBuildingId)) {
+      const nextSig = getMarkerSignature(list);
+      if (nextSig !== gmapsMarkerSignature || googleMarkers.size === 0) {
+        // Clear previous markers/overlays only when filtered set or metadata changed
+        googleMarkers.forEach(marker => marker.setMap(null));
+        googleMarkers.clear();
+
+        const PillOverlay = getBuildingPillOverlayClass();
+        list.forEach(b => {
+          if (!hasCoords(b)) return;
+          if (PillOverlay) {
+            const overlay = new PillOverlay(
+              b,
+              (id) => selectMapBuilding(id, true),
+              (id) => hoverMapBuilding(id)
+            );
+            overlay.setMap(googleMap);
+            googleMarkers.set(b.id, overlay);
+          } else {
+            // Minimal fallback if OverlayView is unavailable
+            const marker = new google.maps.Marker({
+              position: { lat: b.lat, lng: b.lng },
+              map: googleMap,
+              title: `${b.name} — ${fmtCurrency(b.rentMin)}`,
+              label: {
+                text: `${getMapShortName(b.name)} ${fmtCurrency(b.rentMin)}`,
+                color: '#0f172a',
+                fontSize: '11px',
+                fontWeight: '600'
+              }
+            });
+            marker.addListener('click', () => selectMapBuilding(b.id, true));
+            googleMarkers.set(b.id, marker);
+          }
+        });
+        gmapsMarkerSignature = nextSig;
+      } else {
+        syncAllPillStates();
+      }
+
+      if (refit || (!hasUserMovedMap && !mapBoundsFilter && list.length > 0)) {
+        fitMapToBuildings(false);
+      }
+      if (selectedMapBuildingId && googleMarkers.has(selectedMapBuildingId) && !refit && !options.fromMapMove) {
         openInfoWindowForBuilding(selectedMapBuildingId);
       }
     }
 
-    function fitMapToBuildings() {
-      if (!googleMap || !window.google || !window.google.maps) return;
-      const bounds = new google.maps.LatLngBounds();
-      let count = 0;
-      googleMarkers.forEach(marker => {
-        bounds.extend(marker.getPosition());
-        count++;
-      });
-      if (count === 1) {
-        googleMap.setCenter(bounds.getCenter());
-        googleMap.setZoom(16);
-      } else if (count > 1) {
-        googleMap.fitBounds(bounds, 50);
+    function fitMapToBuildings(clearFilter = true) {
+      if (clearFilter) {
+        mapBoundsFilter = null;
+        pendingMapBounds = null;
+        hasUserMovedMap = false;
+      }
+
+      if (activeMapEngine === 'leaflet' && leafletMap && window.L) {
+        const coords = [];
+        leafletMarkers.forEach((_, mId) => {
+          const b = lastBaseFilteredBuildings.find(item => item.id === mId);
+          if (b && hasCoords(b)) coords.push([b.lat, b.lng]);
+        });
+        if (coords.length === 1) {
+          markProgrammaticMapMove();
+          leafletMap.setView(coords[0], 16);
+        } else if (coords.length > 1) {
+          markProgrammaticMapMove();
+          leafletMap.fitBounds(L.latLngBounds(coords), { padding: [44, 44], maxZoom: 16 });
+        }
+      } else if (activeMapEngine === 'gmaps' && googleMap && window.google && window.google.maps) {
+        const bounds = new google.maps.LatLngBounds();
+        let count = 0;
+        googleMarkers.forEach(marker => {
+          bounds.extend(marker.getPosition());
+          count++;
+        });
+        if (count === 1) {
+          markProgrammaticMapMove();
+          googleMap.setCenter(bounds.getCenter());
+          googleMap.setZoom(16);
+        } else if (count > 1) {
+          markProgrammaticMapMove();
+          googleMap.fitBounds(bounds, 56);
+        }
+      }
+
+      if (clearFilter) {
+        applyFilters({ fromMapMove: false, refitMap: false });
+      }
+    }
+
+    function focusCityOverview() {
+      selectedMapBuildingId = null;
+      mapBoundsFilter = null;
+      pendingMapBounds = null;
+      hasUserMovedMap = false;
+      applyFilters({ fromMapMove: false, refitMap: false });
+
+      if (activeMapEngine === 'leaflet' && leafletMap) {
+        markProgrammaticMapMove();
+        leafletMap.setView([40.7315, -74.0360], 13);
+      } else if (activeMapEngine === 'gmaps' && googleMap) {
+        markProgrammaticMapMove();
+        googleMap.setCenter({ lat: 40.7315, lng: -74.0360 });
+        googleMap.setZoom(13);
+      } else {
+        const iframeEl = document.getElementById('google-map-embed');
+        if (iframeEl) {
+          iframeEl.setAttribute('src', 'https://maps.google.com/maps?q=40.7315,-74.0360&z=13&output=embed');
+        }
       }
     }
 
     function openInfoWindowForBuilding(id) {
-      const b = lastFilteredBuildings.find(item => item.id === id);
+      const b = lastBaseFilteredBuildings.find(item => item.id === id);
       const marker = googleMarkers.get(id);
       if (!b || !marker || !googleInfoWindow) return;
 
-      const nearest = getNearestDaycare(b);
-      const rentRange = b.rentMin === b.rentMax
-        ? `${fmtCurrency(b.rentMin)}+`
-        : `${fmtCurrency(b.rentMin)}–${fmtCurrency(b.rentMax)}`;
-      const photoTag = b.imageUrl
-        ? `<img src="${escapeHtml(b.imageUrl)}" alt="${escapeHtml(b.name)} exterior" referrerpolicy="no-referrer" style="width:68px;height:52px;object-fit:cover;border-radius:8px;flex-shrink:0;border:1px solid #e2e8f0;" onerror="this.style.display='none'" />`
-        : '';
-      const content = `
-        <div style="font-family:Inter,system-ui,sans-serif;max-width:290px;line-height:1.4;color:#0f172a;display:flex;gap:10px;align-items:flex-start;">
-          ${photoTag}
-          <div style="min-width:0;">
-            <div style="font-weight:700;font-size:13px;">${escapeHtml(b.name)}</div>
-            <div style="font-size:11px;color:#475569;margin-bottom:4px;">${escapeHtml(b.address)}</div>
-            <div style="font-size:12px;font-weight:600;color:#4338ca;">${escapeHtml(rentRange)}/mo • ${escapeHtml(fmtSizeRange(b))}</div>
-            <div style="font-size:11px;color:#0369a1;margin-top:2px;">${escapeHtml(nearest.name)} ~${nearest.walkMin} min (${escapeHtml(fmtDistance(nearest.distM))})</div>
-            <div style="margin-top:6px;display:flex;gap:10px;font-size:11px;font-weight:600;">
-              <a href="${escapeHtml(getGoogleMapsUrl(b))}" target="_blank" rel="noopener noreferrer" style="color:#4f46e5;text-decoration:underline;">Google Maps</a>
-              <a href="${escapeHtml(getGoogleMapsDirectionsUrl(b))}" target="_blank" rel="noopener noreferrer" style="color:#0f172a;text-decoration:underline;">Directions</a>
-            </div>
-          </div>
-        </div>
-      `;
-      googleInfoWindow.setContent(content);
-      googleInfoWindow.open({ anchor: marker, map: googleMap });
+      googleInfoWindow.setContent(buildMapPopupHtml(b));
+      googleInfoWindow.setPosition(marker.getPosition());
+      if (typeof marker.getMap === 'function' && !(marker instanceof google.maps.OverlayView)) {
+        googleInfoWindow.open({ anchor: marker, map: googleMap });
+      } else {
+        googleInfoWindow.setOptions({ pixelOffset: new google.maps.Size(0, -34) });
+        googleInfoWindow.open({ map: googleMap });
+      }
     }
 
     function selectMapBuilding(id, fromMarker = false) {
       selectedMapBuildingId = id;
-      const b = lastFilteredBuildings.find(item => item.id === id);
-      renderMapSidebar(lastFilteredBuildings);
+      const b = lastBaseFilteredBuildings.find(item => item.id === id) || lastFilteredBuildings.find(item => item.id === id);
+      renderMapSidebar(lastFilteredBuildings, lastBaseFilteredBuildings.length);
       renderMapSelectedBar(b || null);
+      if (fromMarker) scrollSidebarToBuilding(id);
       if (!b) return;
 
-      const apiKey = getSavedGoogleMapsApiKey();
-      if (apiKey && !gmapsAuthFailed && googleMap && googleMarkers.has(id)) {
-        googleMarkers.forEach((marker, mId) => {
-          const item = lastFilteredBuildings.find(x => x.id === mId);
-          if (!item) return;
-          marker.setIcon({
-            path: google.maps.SymbolPath.CIRCLE,
-            scale: mId === id ? 11 : 9,
-            fillColor: getStatusPinColor(item.status),
-            fillOpacity: 0.95,
-            strokeColor: '#ffffff',
-            strokeWeight: 2.5
-          });
-        });
+      syncAllPillStates();
+
+      if (activeMapEngine === 'leaflet' && leafletMap && leafletMarkers.has(id)) {
+        const marker = leafletMarkers.get(id);
+        markProgrammaticMapMove();
+        if (!fromMarker && hasCoords(b)) {
+          leafletMap.panTo([b.lat, b.lng], { animate: true });
+        }
+        if (typeof marker.openPopup === 'function') marker.openPopup();
+      } else if (activeMapEngine === 'gmaps' && googleMap && googleMarkers.has(id)) {
+        markProgrammaticMapMove();
         if (!fromMarker) {
           googleMap.panTo(googleMarkers.get(id).getPosition());
-          if (googleMap.getZoom() < 15) googleMap.setZoom(15);
         }
         openInfoWindowForBuilding(id);
       } else {
