@@ -85,12 +85,21 @@ JSON_LD_RE = re.compile(
     r'<script[^>]+type=["\']application/ld\+json["\'][^>]*>(.*?)</script>',
     re.I | re.S,
 )
-TWO_BR_NAME_RE = re.compile(r"\b(2\s*br|2\s*bed(?:room)?s?|two[\s-]*bed(?:room)?s?)\b", re.I)
+TWO_BR_NAME_RE = re.compile(r"\b(2\s*br|2\s*bd|2\s*bed(?:room)?s?|two[\s-]*bed(?:room)?s?)\b", re.I)
 CONCESSION_RE = re.compile(
     r"\b((?:\d+(?:\.\d+)?)\s*(?:months?|mos?\.?)\s*free(?:\s+on\s+[^.,;\n<]{1,40})?|"
     r"\$[\d,]{3,5}\s*(?:move[- ]?in|leasing|look[- ]?(?:and|&)[- ]?lease)\s*credit)\b",
     re.I,
 )
+FEE_CALC_TAG_RE = re.compile(
+    r"<a\b[^>]*\bdata-fp-name=[\"'][^\"']+[\"'][^>]*>",
+    re.I,
+)
+DATA_ATTR_RE = re.compile(r"\b(data-[a-z-]+)=[\"']([^\"']*)[\"']", re.I)
+FLOORPLANS_LIST_RE = re.compile(r"\bfloorplansList\s*=\s*(\[.*?\]);", re.I | re.S)
+RENTCAFE_MODAL_START_RE = re.compile(r'id=["\']modal-body-[^"\']+["\'][^>]*>', re.I)
+DATE_MMDDYYYY_RE = re.compile(r"(\d{1,2})[./-](\d{1,2})[./-](\d{4})")
+DATE_ISO_RE = re.compile(r"(\d{4}-\d{2}-\d{2})")
 
 
 def http_get(url: str, timeout: int = 20, accept: str = "text/html,application/json;q=0.9,*/*;q=0.8") -> tuple[int, str, str]:
@@ -169,6 +178,22 @@ def parse_number(value: Any) -> float | None:
     return None
 
 
+def normalize_move_in(value: Any) -> str:
+    text = str(value or "").strip()
+    if not text:
+        return ""
+    if text.lower().endswith("now"):
+        return "Now"
+    iso = DATE_ISO_RE.search(text)
+    if iso:
+        return iso.group(1)
+    mdy = DATE_MMDDYYYY_RE.search(text)
+    if mdy:
+        mm, dd, yyyy = mdy.groups()
+        return f"{yyyy}-{int(mm):02d}-{int(dd):02d}"
+    return text[:10]
+
+
 def normalize_plan(
     unit: str,
     price: float,
@@ -186,8 +211,9 @@ def normalize_plan(
         plan["sizeM2"] = size_m2
     if size_sqft is not None:
         plan["sizeSqft"] = size_sqft
-    if move_in:
-        plan["moveIn"] = str(move_in)[:10]
+    norm_move_in = normalize_move_in(move_in)
+    if norm_move_in:
+        plan["moveIn"] = norm_move_in
     if note:
         plan["note"] = note.strip()
     return plan
@@ -336,7 +362,13 @@ def parse_jsonld_offers(html_text: str, min_rent: int, max_rent: int, today: str
                 continue
 
             name = str(obj.get("name") or obj.get("description") or "").strip()
-            beds = parse_number(obj.get("numberOfBedrooms") or obj.get("numberOfRooms"))
+            raw_beds = obj.get("numberOfBedrooms")
+            if raw_beds is None:
+                raw_beds = obj.get("numberOfRooms")
+            # Skip QuantitativeValue bedroom ranges (e.g., 0..3 building summaries).
+            if isinstance(raw_beds, dict):
+                continue
+            beds = parse_number(raw_beds)
             if beds is None and TWO_BR_NAME_RE.search(name):
                 beds = 2
             if beds != 2:
@@ -346,13 +378,15 @@ def parse_jsonld_offers(html_text: str, min_rent: int, max_rent: int, today: str
             offers = obj.get("offers")
             if price is None and isinstance(offers, dict):
                 price = parse_number(offers.get("price") or offers.get("lowPrice"))
+            if price is None and isinstance(obj.get("jonah:price"), dict):
+                price = parse_number(obj["jonah:price"].get("price"))
             if price is None or not (min_rent <= price <= max_rent):
                 continue
 
             sqft: float | None = None
             floor_size = obj.get("floorSize")
             if isinstance(floor_size, dict):
-                sqft = parse_number(floor_size.get("value"))
+                sqft = parse_number(floor_size.get("value") or floor_size.get("minValue"))
             elif floor_size is not None:
                 sqft = parse_number(floor_size)
 
@@ -367,6 +401,162 @@ def parse_jsonld_offers(html_text: str, min_rent: int, max_rent: int, today: str
         return None
     concession = extract_concession(html_text)
     return build_update_from_plans(plans, today, concession=concession)
+
+
+def parse_fee_calculator_units(html_text: str, min_rent: int, max_rent: int, today: str) -> dict[str, Any] | None:
+    """Parse unit anchors carrying data-fp-name/data-unit/data-price/data-area attributes."""
+    plans: list[dict[str, Any]] = []
+    seen: set[tuple[str, int]] = set()
+
+    for match in FEE_CALC_TAG_RE.finditer(html_text):
+        attrs = {k.lower(): html_lib.unescape(v).strip() for k, v in DATA_ATTR_RE.findall(match.group(0))}
+        fp_name = attrs.get("data-fp-name") or ""
+        unit = attrs.get("data-unit") or ""
+        price = parse_number(attrs.get("data-price") or attrs.get("data-monthly-price"))
+        if price is None or not (min_rent <= price <= max_rent):
+            continue
+
+        # Check nearby preceding itemprop="numberOfBedrooms" first (e.g., The Morgan).
+        pre = html_text[max(0, match.start() - 1400):match.start()]
+        bed_matches = re.findall(r'itemprop=["\']numberOfBedrooms["\'][^>]*>([^<]+)<', pre, re.I)
+        is_2br = False
+        if bed_matches:
+            bed_text = html_lib.unescape(bed_matches[-1]).strip()
+            if TWO_BR_NAME_RE.search(bed_text):
+                is_2br = True
+        elif TWO_BR_NAME_RE.search(fp_name):
+            is_2br = True
+        if not is_2br:
+            continue
+
+        sqft = parse_number(attrs.get("data-area"))
+        move_in = attrs.get("data-available") or ""
+        label = f"2BR Unit {unit} ({fp_name})" if unit and fp_name else f"2BR {unit or fp_name}"
+        monthly = attrs.get("data-monthly-price")
+        note = "Synced from property floor plans."
+        if monthly and parse_number(monthly) and int(round(parse_number(monthly) or 0)) != int(round(price)):
+            note = f"Base rent; est. total monthly leasing price {monthly}."
+        key = (label.lower(), int(round(price)))
+        if key in seen:
+            continue
+        seen.add(key)
+        plans.append(normalize_plan(label, price, sqft, move_in, note))
+
+    if not plans:
+        return None
+    concession = extract_concession(html_text)
+    return build_update_from_plans(plans, today, concession=concession)
+
+
+def parse_rentcafe_floorplans_list(html_text: str, min_rent: int, max_rent: int, today: str) -> dict[str, Any] | None:
+    """Parse RentCafe inline `floorplansList = [...]` JSON arrays."""
+    m = FLOORPLANS_LIST_RE.search(html_text)
+    if not m:
+        return None
+    try:
+        items = json.loads(m.group(1))
+    except json.JSONDecodeError:
+        return None
+    if not isinstance(items, list):
+        return None
+
+    plans: list[dict[str, Any]] = []
+    seen: set[tuple[str, int]] = set()
+    for item in items:
+        if not isinstance(item, dict) or item.get("isCommercial"):
+            continue
+        beds = parse_number(item.get("Beds"))
+        if beds != 2:
+            continue
+        price = parse_number(item.get("MinRent"))
+        if price is None or not (min_rent <= price <= max_rent):
+            continue
+        max_price = parse_number(item.get("MaxRent"))
+        sqft = parse_number(item.get("MinSqFt"))
+        baths = parse_number(item.get("Baths"))
+        bath_str = f"{int(baths) if baths and baths.is_integer() else baths}BA" if baths else "2BA"
+        avail_count = parse_number(item.get("AvailableCount"))
+        if avail_count is not None and avail_count <= 0:
+            continue
+        unit_label = f"2BR/{bath_str}"
+        if sqft:
+            unit_label += f" ({int(round(sqft))} sqft)"
+        if max_price and max_price > price:
+            note = f"RentCafe range ${int(round(price)):,}–${int(round(max_price)):,}/mo."
+        else:
+            note = "Synced from RentCafe floorplansList."
+        key = (unit_label.lower(), int(round(price)))
+        if key in seen:
+            continue
+        seen.add(key)
+        plans.append(normalize_plan(unit_label, price, sqft, item.get("AvailableDate") or "", note))
+
+    if not plans:
+        return None
+    concession = extract_concession(html_text)
+    return build_update_from_plans(plans, today, concession=concession)
+
+
+def parse_rentcafe_modal_cards(html_text: str, min_rent: int, max_rent: int, today: str) -> dict[str, Any] | None:
+    """Parse server-rendered RentCafe modal bodies (`id="modal-body-..."`)."""
+    plans: list[dict[str, Any]] = []
+    seen: set[tuple[str, int]] = set()
+    starts = list(RENTCAFE_MODAL_START_RE.finditer(html_text))
+    for i, m in enumerate(starts):
+        end = min(
+            len(html_text),
+            m.end() + 1400,
+            starts[i + 1].start() if i + 1 < len(starts) else len(html_text),
+        )
+        raw_body = html_text[m.end():end]
+        footer_idx = raw_body.lower().find("modal-footer")
+        if footer_idx != -1:
+            raw_body = raw_body[:footer_idx]
+        text = strip_html(raw_body)
+        if not TWO_BR_NAME_RE.search(text):
+            continue
+        price_matches = [parse_number(p) for p in re.findall(r"\$[\d,]+(?:\.\d{2})?", text)]
+        prices = [p for p in price_matches if p is not None and min_rent <= p <= max_rent]
+        if not prices:
+            continue
+        sqft_m = re.search(r"([\d,]{3,5})\s*(?:-\s*(?:to\s*)?[\d,]{3,5}\s*)?sq\.?\s*ft\.?", text, re.I)
+        sqft = parse_number(sqft_m.group(1)) if sqft_m else None
+        bath_m = re.search(r"(\d+(?:\.\d+)?)\s*baths?", text, re.I)
+        bath_str = f"{bath_m.group(1).rstrip('0').rstrip('.')}BA" if bath_m else "2BA"
+        price = min(prices)
+        max_price = max(prices)
+        label = f"2BR/{bath_str}"
+        if sqft:
+            label += f" ({int(round(sqft))} sqft)"
+        note = (
+            f"RentCafe range ${int(round(price)):,}–${int(round(max_price)):,}/mo."
+            if max_price > price
+            else "Synced from RentCafe floor plan page."
+        )
+        key = (label.lower(), int(round(price)))
+        if key in seen:
+            continue
+        seen.add(key)
+        plans.append(normalize_plan(label, price, sqft, "", note))
+
+    if not plans:
+        return None
+    concession = extract_concession(html_text)
+    return build_update_from_plans(plans, today, concession=concession)
+
+
+def parse_html_offers(html_text: str, min_rent: int, max_rent: int, today: str) -> tuple[dict[str, Any] | None, str]:
+    """Try structured HTML parsers in order of fidelity."""
+    for name, parser_fn in (
+        ("json-ld", parse_jsonld_offers),
+        ("fee-calculator", parse_fee_calculator_units),
+        ("rentcafe-list", parse_rentcafe_floorplans_list),
+        ("rentcafe-modals", parse_rentcafe_modal_cards),
+    ):
+        update = parser_fn(html_text, min_rent, max_rent, today)
+        if update:
+            return update, name
+    return None, ""
 
 
 def extract_concession(html_text: str) -> str | None:
@@ -429,9 +619,10 @@ def fetch_building_update(
         payload = json.loads(body)
         return parse_generic_json_feed(payload, min_rent, max_rent, today)
 
-    # Default HTML mode: only trust structured JSON-LD offers to avoid false positives.
-    update = parse_jsonld_offers(body, min_rent, max_rent, today)
+    # Default HTML mode: try structured parsers only to avoid false positives.
+    update, parser_name = parse_html_offers(body, min_rent, max_rent, today)
     if update:
+        print(f"[{now_iso}] UPDATE: {building['id']} parsed {len(update['floorPlans'])} 2BR offer(s) via {parser_name}")
         return update
 
     info = detect_platform_and_embeds(body)
@@ -440,7 +631,7 @@ def fetch_building_update(
     if info["embeds"]:
         first_key, first_vals = next(iter(info["embeds"].items()))
         embed_hint = f"; embed={first_key}:{first_vals[0]}"
-    print(f"[{now_iso}] INFO: {building['id']} has no JSON-LD 2BR offers ({hint_text}{embed_hint})")
+    print(f"[{now_iso}] INFO: {building['id']} has no structured 2BR offers ({hint_text}{embed_hint})")
     return None
 
 
@@ -476,15 +667,21 @@ def discover_buildings(
 
         info = detect_platform_and_embeds(body)
         parsed = None
+        parser_name = ""
         if "application/json" in ctype:
             try:
                 parsed = parse_generic_json_feed(json.loads(body), min_rent, max_rent, today)
+                parser_name = "json"
             except json.JSONDecodeError:
                 pass
         else:
-            parsed = parse_jsonld_offers(body, min_rent, max_rent, today)
+            parsed, parser_name = parse_html_offers(body, min_rent, max_rent, today)
 
-        offers_note = f"{len(parsed['floorPlans'])} 2BR offer(s) parsed" if parsed else "0 structured 2BR offers"
+        offers_note = (
+            f"{len(parsed['floorPlans'])} 2BR offer(s) parsed via {parser_name}"
+            if parsed
+            else "0 structured 2BR offers"
+        )
         concession = extract_concession(body) if "html" in ctype else None
         conc_note = f" | concession='{concession}'" if concession else ""
         print(f"  - {b_id}: HTTP {status} | {offers_note} | hints={info['hints']}{conc_note}")

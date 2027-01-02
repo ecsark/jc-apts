@@ -1,15 +1,31 @@
 {
-  "waterside-square-north": {
-    "adapter": "auto",
-    "url": "https://www.newportrentals.com/apartments-jersey-city-for-rent/waterside-square-north/"
-  },
   "the-morgan": {
     "adapter": "auto",
-    "url": "https://www.livethemorgan.com/"
+    "url": "https://www.livethemorgan.com/floor-plans/"
   },
   "grove-pointe-downtown": {
     "adapter": "auto",
-    "url": "https://www.grovepointe.com/"
+    "url": "https://www.grovepointe.com/floorplans/"
+  },
+  "the-lively": {
+    "adapter": "auto",
+    "url": "https://www.thelivelyapartments.com/floorplans/"
+  },
+  "vantage-collection": {
+    "adapter": "auto",
+    "url": "https://www.vantagejc.com/floor-plans/"
+  },
+  "351-marin": {
+    "adapter": "auto",
+    "url": "https://www.351marinjc.com/floorplans/"
+  },
+  "235-grand": {
+    "adapter": "auto",
+    "url": "https://www.235grand.com/floorplans/"
+  },
+  "the-vine-hoboken": {
+    "adapter": "auto",
+    "url": "https://vinehoboken.com/floorplans/"
   },
   "example-sightmap-building": {
     "enabled": false,
