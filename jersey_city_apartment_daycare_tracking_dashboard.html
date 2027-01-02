@@ -755,6 +755,12 @@
         </div>
 
         <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Floor Plan Image / PDF Path or URL (optional)</label>
+          <input id="form-plan-image" type="text" placeholder="e.g., ./floorplans/unit-1402.png or https://..." class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <p class="mt-1 text-[11px] text-slate-500">Save downloaded files inside <code class="px-1 py-0.5 bg-slate-100 rounded text-slate-700">floorplans/</code> and reference them as <code class="px-1 py-0.5 bg-slate-100 rounded text-slate-700">./floorplans/name.png</code> (or <code class="px-1 py-0.5 bg-slate-100 rounded text-slate-700">.pdf</code>).</p>
+        </div>
+
+        <div>
           <label class="block text-xs font-semibold text-slate-700 mb-1">Concession / Notes</label>
           <textarea id="form-notes" rows="2" placeholder="e.g., 1 month free on 13-mo lease; great south-facing view, W/D in unit." class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
         </div>
@@ -822,6 +828,29 @@
           <div id="report-checklist" class="space-y-2"></div>
         </div>
       </div>
+    </div>
+  </div>
+
+  <!-- 6. Floor Plan Lightbox Modal -->
+  <div id="floorplan-modal" class="fixed inset-0 z-[55] hidden items-center justify-center bg-slate-900/75 backdrop-blur-sm p-3 sm:p-6" role="dialog" aria-modal="true" aria-labelledby="floorplan-modal-title" onclick="if (event.target === this) closeFloorPlanModal()">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-4xl max-h-[92vh] flex flex-col overflow-hidden animate-fade-up">
+      <div class="flex items-start justify-between gap-3 px-5 py-3.5 border-b border-slate-200 bg-white shrink-0">
+        <div class="min-w-0">
+          <h2 id="floorplan-modal-title" class="text-sm sm:text-base font-bold text-slate-900 truncate">Floor Plan</h2>
+          <p id="floorplan-modal-subtitle" class="text-xs text-slate-500 mt-0.5 truncate"></p>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <a id="floorplan-modal-open" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 transition-all">
+            Open Original
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" /></svg>
+          </a>
+          <button id="floorplan-modal-close" type="button" onclick="closeFloorPlanModal()" aria-label="Close floor plan preview" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+          </button>
+        </div>
+      </div>
+      <div id="floorplan-modal-body" class="flex-1 overflow-auto bg-slate-100 p-4 flex items-center justify-center min-h-[280px]"></div>
+      <div id="floorplan-modal-note" class="hidden px-5 py-2.5 border-t border-slate-200 bg-slate-50 text-xs text-slate-600 shrink-0"></div>
     </div>
   </div>
 
@@ -3354,18 +3383,41 @@
           </span>
         `).join('');
 
-        const floorPlansHtml = b.floorPlans.map(fp => `
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 p-2.5 rounded-lg bg-white border border-slate-200">
-            <div>
-              <div class="text-xs font-semibold text-slate-900">${fp.unit}</div>
-              <div class="text-[11px] text-slate-500">${fp.note || 'Standard 2BR layout'} • Avail: ${fp.moveIn || 'Mar 2027'}</div>
+        const floorPlansHtml = b.floorPlans.map((fp, fpIdx) => {
+          const planUrl = getFloorPlanUrl(fp);
+          const isPdf = planUrl && isPdfUrl(planUrl);
+          const mediaHtml = planUrl
+            ? (isPdf
+              ? `<button type="button" onclick="openFloorPlanModal('${escapeHtml(b.id)}', ${fpIdx})" title="Preview PDF floor plan for ${escapeHtml(fp.unit)}" class="w-14 h-12 sm:w-16 sm:h-14 shrink-0 rounded-lg border border-indigo-200 bg-indigo-50 text-indigo-700 hover:bg-indigo-100 flex flex-col items-center justify-center gap-0.5 text-[10px] font-bold transition-colors">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" /></svg>
+                  PDF
+                </button>`
+              : `<button type="button" onclick="openFloorPlanModal('${escapeHtml(b.id)}', ${fpIdx})" title="View full floor plan for ${escapeHtml(fp.unit)}" class="w-14 h-12 sm:w-16 sm:h-14 shrink-0 rounded-lg border border-slate-200 bg-white overflow-hidden hover:border-indigo-400 hover:shadow-sm transition-all cursor-zoom-in flex items-center justify-center">
+                  <img src="${escapeHtml(planUrl)}" alt="${escapeHtml(fp.unit)} floor plan" loading="lazy" referrerpolicy="no-referrer" class="w-full h-full object-contain" onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden'); this.nextElementSibling.classList.add('flex');" />
+                  <span class="hidden w-full h-full items-center justify-center text-[10px] font-semibold text-indigo-600 bg-indigo-50 px-1 text-center leading-tight">Open Plan</span>
+                </button>`)
+            : '';
+          const planActionHtml = planUrl
+            ? `<button type="button" onclick="openFloorPlanModal('${escapeHtml(b.id)}', ${fpIdx})" class="inline-flex items-center gap-1 text-[11px] font-semibold text-indigo-600 hover:text-indigo-800 hover:underline mt-0.5">
+                ${isPdf ? 'Preview PDF floor plan' : 'View floor plan'}
+              </button>`
+            : '';
+          return `
+          <div class="flex items-start sm:items-center justify-between gap-2.5 p-2.5 rounded-lg bg-white border border-slate-200">
+            <div class="flex items-start sm:items-center gap-2.5 min-w-0">
+              ${mediaHtml}
+              <div class="min-w-0">
+                <div class="text-xs font-semibold text-slate-900">${escapeHtml(fp.unit)}</div>
+                <div class="text-[11px] text-slate-500">${escapeHtml(fp.note || 'Standard 2BR layout')} • Avail: ${escapeHtml(fp.moveIn || 'Mar 2027')}</div>
+                ${planActionHtml}
+              </div>
             </div>
-            <div class="flex items-center gap-2 shrink-0">
+            <div class="flex flex-col sm:flex-row sm:items-center items-end gap-1 sm:gap-2 shrink-0">
               <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 text-[11px] font-medium">${fmtPlanSize(fp)}</span>
               <span class="text-xs font-bold text-indigo-700">${fmtCurrency(fp.price)}/mo</span>
             </div>
-          </div>
-        `).join('');
+          </div>`;
+        }).join('');
 
         return `
           <article class="bg-white rounded-2xl border ${b.status === 'Favorite' ? 'border-amber-300 ring-1 ring-amber-100' : 'border-slate-200'} shadow-sm hover:shadow-md transition-all flex flex-col overflow-hidden">
@@ -4492,10 +4544,17 @@
       const sizeM2 = currentUnit === 'metric' ? Math.round(rawSize) : Math.round(rawSize * 0.0929);
       const sizeSqft = currentUnit === 'metric' ? Math.round(rawSize * 10.764) : Math.round(rawSize);
       const moveIn = document.getElementById('form-movein').value || '2027-03-01';
+      const rawPlanImage = document.getElementById('form-plan-image').value.trim();
+      const planImageUrl = sanitizePlanUrl(rawPlanImage);
       const note = document.getElementById('form-notes').value.trim() || 'Logged manually via dashboard';
       const today = new Date().toISOString().split('T')[0];
 
-      const newPlan = { unit, price, sizeM2, sizeSqft, moveIn, note };
+      if (rawPlanImage && !planImageUrl) {
+        showToast('Invalid floor plan URL/path (use https://, http://, or ./floorplans/...)');
+        return;
+      }
+
+      const newPlan = { unit, price, sizeM2, sizeSqft, moveIn, note, ...(planImageUrl ? { planImageUrl } : {}) };
 
       if (addMode === 'existing') {
         const bId = document.getElementById('form-existing-building').value;
@@ -4676,6 +4735,92 @@
         el.classList.remove('flex');
       }, 2800);
     }
+
+    // =========================================================================
+    // Floor Plan Lightbox Helpers
+    // =========================================================================
+    let lastFloorPlanTrigger = null;
+
+    function sanitizePlanUrl(raw) {
+      const val = String(raw || '').trim();
+      if (!val) return '';
+      if (/^https?:\/\//i.test(val)) return val;
+      if (val.startsWith('./') || val.startsWith('/')) return val;
+      // Allow plain relative paths like "floorplans/unit-a.png" while blocking schemes like "javascript:" or "data:".
+      if (!/^[a-z][a-z0-9+.-]*:/i.test(val) && !val.startsWith('//')) return val;
+      return '';
+    }
+
+    function getFloorPlanUrl(fp) {
+      if (!fp || typeof fp !== 'object') return '';
+      return sanitizePlanUrl(fp.planImageUrl || fp.floorPlanImage || fp.planUrl || '');
+    }
+
+    function isPdfUrl(url) {
+      const clean = String(url || '').split(/[?#]/)[0].toLowerCase();
+      return clean.endsWith('.pdf');
+    }
+
+    function openFloorPlanModal(buildingId, planIdx) {
+      const b = buildings.find(item => item.id === buildingId);
+      const fp = b && Array.isArray(b.floorPlans) ? b.floorPlans[planIdx] : null;
+      const url = getFloorPlanUrl(fp);
+      if (!b || !fp || !url) return;
+
+      lastFloorPlanTrigger = document.activeElement;
+      const modal = document.getElementById('floorplan-modal');
+      const titleEl = document.getElementById('floorplan-modal-title');
+      const subtitleEl = document.getElementById('floorplan-modal-subtitle');
+      const openEl = document.getElementById('floorplan-modal-open');
+      const bodyEl = document.getElementById('floorplan-modal-body');
+      const noteEl = document.getElementById('floorplan-modal-note');
+
+      titleEl.textContent = `${b.name} — ${fp.unit}`;
+      subtitleEl.textContent = `${fmtCurrency(fp.price)}/mo • ${fmtPlanSize(fp)} • Avail: ${fp.moveIn || 'Mar 2027'}`;
+      openEl.href = url;
+
+      if (isPdfUrl(url)) {
+        bodyEl.innerHTML = `<iframe src="${escapeHtml(url)}" title="${escapeHtml(fp.unit)} floor plan PDF" class="w-full h-[70vh] rounded-lg border border-slate-300 bg-white"></iframe>`;
+      } else {
+        bodyEl.innerHTML = `
+          <img src="${escapeHtml(url)}" alt="${escapeHtml(b.name)} ${escapeHtml(fp.unit)} floor plan" referrerpolicy="no-referrer" class="max-w-full max-h-[72vh] object-contain rounded-lg bg-white shadow-sm border border-slate-200" onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden'); this.nextElementSibling.classList.add('flex');" />
+          <div class="hidden flex-col items-center justify-center text-center gap-3 p-8 text-slate-600">
+            <p class="text-sm font-semibold text-slate-800">Could not display this floor plan image inline.</p>
+            <p class="text-xs max-w-md">The site may block hotlinking or the local file may be missing from <code class="px-1 py-0.5 bg-slate-200 rounded">floorplans/</code>.</p>
+            <a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-indigo-600 text-white text-xs font-semibold hover:bg-indigo-700">Open Original Floor Plan</a>
+          </div>`;
+      }
+
+      if (fp.note) {
+        noteEl.textContent = fp.note;
+        noteEl.classList.remove('hidden');
+      } else {
+        noteEl.textContent = '';
+        noteEl.classList.add('hidden');
+      }
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.getElementById('floorplan-modal-close').focus();
+    }
+
+    function closeFloorPlanModal() {
+      const modal = document.getElementById('floorplan-modal');
+      if (modal.classList.contains('hidden')) return;
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      document.getElementById('floorplan-modal-body').innerHTML = '';
+      if (lastFloorPlanTrigger && typeof lastFloorPlanTrigger.focus === 'function') {
+        lastFloorPlanTrigger.focus();
+      }
+      lastFloorPlanTrigger = null;
+    }
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') {
+        closeFloorPlanModal();
+      }
+    });
 
     // Boot
     window.addEventListener('DOMContentLoaded', init);

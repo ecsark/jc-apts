@@ -23,6 +23,7 @@ from __future__ import annotations
 
 import argparse
 import gzip
+import hashlib
 import html as html_lib
 import json
 import os
@@ -30,6 +31,7 @@ import re
 import sys
 import tempfile
 import urllib.error
+import urllib.parse
 import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
@@ -194,12 +196,35 @@ def normalize_move_in(value: Any) -> str:
     return text[:10]
 
 
+IMG_SRC_RE = re.compile(
+    r'<img\b[^>]*\bsrc=["\']([^"\']+)["\'][^>]*>',
+    re.I,
+)
+SRCSET_URL_RE = re.compile(r'\bsrcset=["\']([^"\'\s,]+)', re.I)
+
+
+def clean_plan_image_url(value: Any) -> str:
+    if isinstance(value, dict):
+        value = value.get("url") or value.get("contentUrl") or ""
+    elif isinstance(value, list):
+        value = value[0] if value else ""
+    url = html_lib.unescape(str(value or "")).strip()
+    if not url:
+        return ""
+    if url.startswith(("https://", "http://", "./", "/")):
+        if "data:image" in url.lower() or url.lower().endswith("placeholder.png"):
+            return ""
+        return url
+    return ""
+
+
 def normalize_plan(
     unit: str,
     price: float,
     sqft: float | None = None,
     move_in: str = "",
     note: str = "",
+    plan_image_url: str = "",
 ) -> dict[str, Any]:
     size_sqft = int(round(sqft)) if sqft and sqft > 0 else None
     size_m2 = int(round(size_sqft * SQFT_TO_M2)) if size_sqft else None
@@ -216,6 +241,9 @@ def normalize_plan(
         plan["moveIn"] = norm_move_in
     if note:
         plan["note"] = note.strip()
+    clean_img = clean_plan_image_url(plan_image_url)
+    if clean_img:
+        plan["planImageUrl"] = clean_img
     return plan
 
 
@@ -277,7 +305,8 @@ def parse_sightmap_json(payload: Any, min_rent: int, max_rent: int, today: str) 
         fp_name = str(fp.get("name") or "").strip()
         label = f"2BR {unit_label} ({fp_name})" if fp_name and fp_name not in unit_label else f"2BR {unit_label}"
         move_in = str(u.get("available_on") or "")
-        plans.append(normalize_plan(label, price, sqft, move_in, "Synced from SightMap feed."))
+        img_url = clean_plan_image_url(fp.get("image_url") or u.get("image_url"))
+        plans.append(normalize_plan(label, price, sqft, move_in, "Synced from SightMap feed.", img_url))
 
     if not plans:
         return None
@@ -395,7 +424,8 @@ def parse_jsonld_offers(html_text: str, min_rent: int, max_rent: int, today: str
             if key in seen:
                 continue
             seen.add(key)
-            plans.append(normalize_plan(label, price, sqft, "", "Extracted from structured JSON-LD."))
+            img_url = clean_plan_image_url(obj.get("layoutImage") or obj.get("image"))
+            plans.append(normalize_plan(label, price, sqft, "", "Extracted from structured JSON-LD.", img_url))
 
     if not plans:
         return None
@@ -436,11 +466,16 @@ def parse_fee_calculator_units(html_text: str, min_rent: int, max_rent: int, tod
         note = "Synced from property floor plans."
         if monthly and parse_number(monthly) and int(round(parse_number(monthly) or 0)) != int(round(price)):
             note = f"Base rent; est. total monthly leasing price {monthly}."
+        img_url = ""
+        img_candidates = [u for u in IMG_SRC_RE.findall(pre) if clean_plan_image_url(u)]
+        if img_candidates:
+            fp_imgs = [u for u in img_candidates if "floorplan" in u.lower() or "floor_plan" in u.lower()]
+            img_url = fp_imgs[-1] if fp_imgs else img_candidates[-1]
         key = (label.lower(), int(round(price)))
         if key in seen:
             continue
         seen.add(key)
-        plans.append(normalize_plan(label, price, sqft, move_in, note))
+        plans.append(normalize_plan(label, price, sqft, move_in, note, img_url))
 
     if not plans:
         return None
@@ -485,11 +520,17 @@ def parse_rentcafe_floorplans_list(html_text: str, min_rent: int, max_rent: int,
             note = f"RentCafe range ${int(round(price)):,}–${int(round(max_price)):,}/mo."
         else:
             note = "Synced from RentCafe floorplansList."
+        img_url = clean_plan_image_url(
+            item.get("FloorPlanImage")
+            or item.get("FloorplanImage")
+            or item.get("ImageUrl")
+            or item.get("ImageURL")
+        )
         key = (unit_label.lower(), int(round(price)))
         if key in seen:
             continue
         seen.add(key)
-        plans.append(normalize_plan(unit_label, price, sqft, item.get("AvailableDate") or "", note))
+        plans.append(normalize_plan(unit_label, price, sqft, item.get("AvailableDate") or "", note, img_url))
 
     if not plans:
         return None
@@ -533,11 +574,20 @@ def parse_rentcafe_modal_cards(html_text: str, min_rent: int, max_rent: int, tod
             if max_price > price
             else "Synced from RentCafe floor plan page."
         )
+        card_pre = html_text[max(0, m.start() - 1600):m.start()]
+        img_url = ""
+        srcset_hits = [u for u in SRCSET_URL_RE.findall(card_pre) if "floorplan" in u.lower()]
+        if srcset_hits:
+            img_url = srcset_hits[-1]
+        else:
+            img_hits = [u for u in IMG_SRC_RE.findall(card_pre) if "floorplan" in u.lower()]
+            if img_hits:
+                img_url = img_hits[-1]
         key = (label.lower(), int(round(price)))
         if key in seen:
             continue
         seen.add(key)
-        plans.append(normalize_plan(label, price, sqft, "", note))
+        plans.append(normalize_plan(label, price, sqft, "", note, img_url))
 
     if not plans:
         return None
@@ -723,6 +773,163 @@ def merge_building_update(building: dict[str, Any], update: dict[str, Any]) -> b
     return changed
 
 
+MAX_FLOORPLAN_BYTES = 15 * 1024 * 1024
+FLOORPLAN_CONTENT_TYPES: dict[str, str] = {
+    "image/jpeg": ".jpg",
+    "image/jpg": ".jpg",
+    "image/png": ".png",
+    "image/webp": ".webp",
+    "image/gif": ".gif",
+    "image/svg+xml": ".svg",
+    "application/pdf": ".pdf",
+}
+FLOORPLAN_ALLOWED_EXTS = (".jpg", ".jpeg", ".png", ".webp", ".gif", ".svg", ".pdf")
+
+
+def slugify(text: str) -> str:
+    slug = re.sub(r"[^a-z0-9]+", "-", str(text or "").lower()).strip("-")
+    return slug[:40] or "building"
+
+
+def url_extension_hint(url: str) -> str:
+    path = urllib.parse.urlparse(url).path.lower()
+    for ext in FLOORPLAN_ALLOWED_EXTS:
+        if path.endswith(ext):
+            return ".jpg" if ext == ".jpeg" else ext
+    return ""
+
+
+def floorplan_rel_path(floorplans_dir: Path, data_dir: Path, filename: str) -> str:
+    target = (floorplans_dir / filename).resolve()
+    try:
+        rel = target.relative_to(data_dir.resolve())
+        return f"./{rel.as_posix()}"
+    except ValueError:
+        return f"./floorplans/{filename}"
+
+
+def find_cached_floorplan(floorplans_dir: Path, stem: str) -> str | None:
+    if not floorplans_dir.is_dir():
+        return None
+    for ext in (".jpg", ".png", ".webp", ".pdf", ".gif", ".svg"):
+        candidate = floorplans_dir / f"{stem}{ext}"
+        if candidate.is_file() and candidate.stat().st_size > 0:
+            return candidate.name
+    return None
+
+
+def download_floorplan_asset(
+    building_id: str,
+    url: str,
+    floorplans_dir: Path,
+    data_dir: Path,
+    timeout: int,
+    dry_run: bool,
+    now_iso: str,
+) -> str | None:
+    """Download a remote floor plan image/PDF atomically and return its local relative path."""
+    if not url.startswith(("https://", "http://")):
+        return None
+
+    digest = hashlib.sha256(url.encode("utf-8")).hexdigest()[:10]
+    stem = f"{slugify(building_id)}-{digest}"
+    cached = find_cached_floorplan(floorplans_dir, stem)
+    if cached:
+        return floorplan_rel_path(floorplans_dir, data_dir, cached)
+
+    ext_hint = url_extension_hint(url)
+    if dry_run:
+        print(f"[{now_iso}] DRY-RUN: would download floor plan for {building_id}: {url}")
+        return None
+
+    req = urllib.request.Request(
+        url,
+        headers={
+            "User-Agent": USER_AGENT,
+            "Accept": "image/avif,image/webp,image/apng,image/*,application/pdf;q=0.9,*/*;q=0.8",
+        },
+        method="GET",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            ctype = (resp.headers.get("Content-Type") or "").split(";")[0].strip().lower()
+            ext = FLOORPLAN_CONTENT_TYPES.get(ctype) or ext_hint
+            if not ext or (ctype and ctype not in FLOORPLAN_CONTENT_TYPES and not ctype.startswith("application/octet-stream")):
+                print(
+                    f"[{now_iso}] WARN: skipping floor plan for {building_id} (unsupported Content-Type={ctype!r}): {url}",
+                    file=sys.stderr,
+                )
+                return None
+            raw = resp.read(MAX_FLOORPLAN_BYTES + 1)
+    except urllib.error.HTTPError as exc:
+        print(f"[{now_iso}] WARN: floor plan download skipped for {building_id} (HTTP {exc.code}): {url}", file=sys.stderr)
+        return None
+    except urllib.error.URLError as exc:
+        print(f"[{now_iso}] WARN: floor plan download error for {building_id}: {exc.reason} ({url})", file=sys.stderr)
+        return None
+
+    if not raw:
+        print(f"[{now_iso}] WARN: empty floor plan response for {building_id}: {url}", file=sys.stderr)
+        return None
+    if len(raw) > MAX_FLOORPLAN_BYTES:
+        print(f"[{now_iso}] WARN: floor plan too large (>{MAX_FLOORPLAN_BYTES} bytes) for {building_id}: {url}", file=sys.stderr)
+        return None
+
+    floorplans_dir.mkdir(parents=True, exist_ok=True)
+    os.chmod(floorplans_dir, 0o755)
+    filename = f"{stem}{ext}"
+    dest = floorplans_dir / filename
+    fd, tmp_name = tempfile.mkstemp(dir=floorplans_dir, prefix=".fp.", suffix=ext + ".tmp")
+    tmp_path = Path(tmp_name)
+    try:
+        with os.fdopen(fd, "wb") as f:
+            f.write(raw)
+            f.flush()
+            os.fsync(f.fileno())
+        os.chmod(tmp_path, 0o644)
+        os.replace(tmp_path, dest)
+    except Exception:
+        if tmp_path.exists():
+            tmp_path.unlink()
+        raise
+
+    rel = floorplan_rel_path(floorplans_dir, data_dir, filename)
+    print(f"[{now_iso}] SAVED: floor plan for {building_id} -> {rel} ({len(raw)} bytes)")
+    return rel
+
+
+def localize_floorplan_images(
+    building_id: str,
+    plans: list[dict[str, Any]],
+    floorplans_dir: Path,
+    data_dir: Path,
+    timeout: int,
+    dry_run: bool,
+    now_iso: str,
+) -> bool:
+    """Download any remote http(s) planImageUrl entries and rewrite them to local relative paths."""
+    changed = False
+    for fp in plans:
+        if not isinstance(fp, dict):
+            continue
+        url = str(fp.get("planImageUrl") or "").strip()
+        if not url.startswith(("https://", "http://")):
+            continue
+        local_rel = download_floorplan_asset(
+            building_id=building_id,
+            url=url,
+            floorplans_dir=floorplans_dir,
+            data_dir=data_dir,
+            timeout=timeout,
+            dry_run=dry_run,
+            now_iso=now_iso,
+        )
+        if local_rel and fp.get("planImageUrl") != local_rel:
+            fp["planImageUrl"] = local_rel
+            changed = True
+    return changed
+
+
 def write_json_atomic(path: Path, payload: Any) -> None:
     serialized = json.dumps(payload, indent=2, ensure_ascii=False) + "\n"
     json.loads(serialized)
@@ -753,12 +960,25 @@ def main() -> int:
     parser.add_argument("--discover", action="store_true", help="Probe building URLs and report detected feeds")
     parser.add_argument("--dry-run", action="store_true", help="Validate and report changes without writing")
     parser.add_argument("--force-touch", action="store_true", help="Update lastUpdated even if no building fields changed")
+    parser.add_argument(
+        "--floorplans-dir",
+        type=Path,
+        default=None,
+        help="Directory to save downloaded floor plan images/PDFs (default: <data-path dir>/floorplans)",
+    )
+    parser.add_argument(
+        "--no-download-floorplans",
+        action="store_true",
+        help="Keep remote floor plan image URLs instead of downloading them locally",
+    )
     args = parser.parse_args()
 
     now = datetime.now(timezone.utc)
     now_iso = now.strftime("%Y-%m-%dT%H:%M:%SZ")
     today = now.strftime("%Y-%m-%d")
     data_path: Path = args.data_path
+    floorplans_dir: Path = args.floorplans_dir or (data_path.resolve().parent / "floorplans")
+    download_floorplans = not args.no_download_floorplans
 
     if not data_path.is_file():
         print(f"[{now_iso}] ERROR: data file not found: {data_path}", file=sys.stderr)
@@ -798,8 +1018,31 @@ def main() -> int:
                 today=today,
                 now_iso=now_iso,
             )
-            if update and merge_building_update(building, update):
-                updated_ids.append(b_id)
+            if update:
+                if download_floorplans and isinstance(update.get("floorPlans"), list):
+                    localize_floorplan_images(
+                        b_id,
+                        update["floorPlans"],
+                        floorplans_dir=floorplans_dir,
+                        data_dir=data_path.resolve().parent,
+                        timeout=args.timeout,
+                        dry_run=args.dry_run,
+                        now_iso=now_iso,
+                    )
+                if merge_building_update(building, update):
+                    updated_ids.append(b_id)
+            elif download_floorplans and isinstance(building.get("floorPlans"), list):
+                if localize_floorplan_images(
+                    b_id,
+                    building["floorPlans"],
+                    floorplans_dir=floorplans_dir,
+                    data_dir=data_path.resolve().parent,
+                    timeout=args.timeout,
+                    dry_run=args.dry_run,
+                    now_iso=now_iso,
+                ):
+                    if b_id not in updated_ids:
+                        updated_ids.append(b_id)
         except Exception as exc:
             errors += 1
             print(f"[{now_iso}] WARN: failed updating {b_id}: {exc}", file=sys.stderr)

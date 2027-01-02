@@ -1,5 +1,5 @@
 {
-  "lastUpdated": "2026-12-26T03:55:00Z",
+  "lastUpdated": "2027-01-02T05:34:05Z",
   "buildings": [
     {
       "id": "waterside-square-north",
@@ -527,14 +527,14 @@
       "lat": 40.72002,
       "lng": -74.04024,
       "neighborhood": "Grove Street / Historic Downtown",
-      "rentMin": 5420,
-      "rentMax": 6050,
+      "rentMin": 6050,
+      "rentMax": 6155,
       "concession": "None listed",
       "hasConcession": false,
       "sizeMinM2": 100,
-      "sizeMaxM2": 112,
+      "sizeMaxM2": 108,
       "sizeMinSqft": 1077,
-      "sizeMaxSqft": 1207,
+      "sizeMaxSqft": 1163,
       "daycares": [
         {
           "name": "The Goddard School",
@@ -574,18 +574,28 @@
         }
       ],
       "status": "Tracking",
-      "lastChecked": "2026-12-24",
+      "lastChecked": "2027-01-02",
       "notes": "Short walk to Grove St PATH and Newport waterfront; cobblestone courtyard plaza.",
       "officialUrl": "https://www.livethemorgan.com/floor-plans/",
       "officialLabel": "Official Website",
       "floorPlans": [
         {
-          "unit": "2BR/2BA Residence 1104",
-          "price": 5420,
+          "unit": "2BR Unit 3711 (2A-1077)",
+          "price": 6050,
           "sizeM2": 100,
           "sizeSqft": 1077,
-          "moveIn": "2027-03-01",
-          "note": "Quiet courtyard view."
+          "moveIn": "2027-02-03",
+          "note": "Base rent; est. total monthly leasing price $6,122.14.",
+          "planImageUrl": "./floorplans/the-morgan-fd268eac06.webp"
+        },
+        {
+          "unit": "2BR Unit 2901 (2E-1163)",
+          "price": 6155,
+          "sizeM2": 108,
+          "sizeSqft": 1163,
+          "moveIn": "Now",
+          "note": "Base rent; est. total monthly leasing price $6,227.14.",
+          "planImageUrl": "./floorplans/the-morgan-8506ecfd07.webp"
         }
       ]
     },

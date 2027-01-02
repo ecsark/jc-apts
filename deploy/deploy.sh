@@ -48,6 +48,14 @@ install -m 644 -o root -g root \
   "$REPO_DIR/jersey_city_apartment_daycare_tracking_dashboard.html" \
   "$WEB_ROOT/index.html"
 
+if [ -d "$REPO_DIR/floorplans" ]; then
+  echo "==> Publishing downloaded floor plans from $REPO_DIR/floorplans"
+  mkdir -p "$WEB_ROOT/floorplans"
+  chmod 755 "$WEB_ROOT/floorplans"
+  cp -a "$REPO_DIR/floorplans/." "$WEB_ROOT/floorplans/"
+  find "$WEB_ROOT/floorplans" -type f -exec chmod 644 {} +
+fi
+
 if [ "$KEEP_DATA" -eq 1 ] && [ -f "$WEB_ROOT/data.json" ]; then
   echo "==> Keeping existing $WEB_ROOT/data.json (--keep-data)"
 else

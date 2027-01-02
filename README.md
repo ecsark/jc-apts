@@ -24,6 +24,7 @@ A single-file interactive dashboard for tracking 2-bedroom apartments in Jersey 
 | --- | --- |
 | `jersey_city_apartment_daycare_tracking_dashboard.html` | Self-contained dashboard UI (Tailwind CSS via CDN + vanilla JS). |
 | `data.json` | Active external data file loaded by the dashboard over HTTP(S). |
+| `floorplans/` | Folder for downloaded floor plan images (`.png`, `.jpg`, `.webp`) or PDFs referenced from `floorPlans[].planImageUrl` (populated automatically by `scripts/refresh_data.py` when sites expose direct asset URLs; disable with `--no-download-floorplans`). |
 | `starter_external_data_file.json` | Original starter snapshot matching the initial `data.json`. |
 | `README.md` | Project documentation and usage guide. |
 | `LICENSE` | MIT License. |
@@ -87,7 +88,8 @@ The dashboard accepts either a JSON array of buildings or an object with `lastUp
           "sizeM2": 96,
           "sizeSqft": 1030,
           "moveIn": "2027-03-01",
-          "note": "Net effective w/ 1 mo free."
+          "note": "Net effective w/ 1 mo free.",
+          "planImageUrl": "./floorplans/waterside-2br-a.png"
         }
       ]
     }
